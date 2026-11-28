@@ -127,6 +127,7 @@
     chartMetric: "wait",
     t: 0.0,
     lastFrameTs: null,
+    rafId: null,
 
     u: [],
     x1: [],
@@ -143,6 +144,66 @@
   };
 
   const dom = {};
+
+  function getSafeSpeed() {
+    if (dom.sliderSpeed) {
+      const parsed = parseFloat(dom.sliderSpeed.value);
+      if (Number.isFinite(parsed) && parsed > 0) {
+        state.speed = parsed;
+        return parsed;
+      }
+    }
+    if (!Number.isFinite(state.speed) || state.speed <= 0) {
+      state.speed = 6.0;
+    }
+    return state.speed;
+  }
+
+  function syncParametersFromDOM() {
+    if (dom.sliderT1) {
+      const v1 = parseFloat(dom.sliderT1.value);
+      if (Number.isFinite(v1) && v1 > 0) state.meanT1 = v1;
+    }
+    if (dom.sliderT2) {
+      const v2 = parseFloat(dom.sliderT2.value);
+      if (Number.isFinite(v2) && v2 > 0) state.meanT2 = v2;
+    }
+    if (dom.chkStochastic) {
+      state.stochastic = Boolean(dom.chkStochastic.checked);
+    }
+    getSafeSpeed();
+  }
+
+  function syncPlayPauseButton() {
+    if (!dom.btnPlayPause) return;
+    dom.btnPlayPause.textContent = state.running ? "Pausar" : "Continuar";
+    dom.btnPlayPause.setAttribute("aria-pressed", String(state.running));
+  }
+
+  function startLoop() {
+    if (!state.running || state.rafId !== null) return;
+    state.lastFrameTs = null;
+    state.rafId = window.requestAnimationFrame(tick);
+  }
+
+  function stopLoop() {
+    if (state.rafId !== null) {
+      window.cancelAnimationFrame(state.rafId);
+      state.rafId = null;
+    }
+    state.lastFrameTs = null;
+  }
+
+  function setRunning(running) {
+    state.running = Boolean(running);
+    syncPlayPauseButton();
+    if (state.running) {
+      startLoop();
+    } else {
+      stopLoop();
+      render(performance.now());
+    }
+  }
 
   function fmtNum(val, decimals) {
     return val.toFixed(decimals).replace(".", ",");
@@ -248,6 +309,10 @@
     ensureEventsAhead();
     updateControllerTopology();
     render(performance.now());
+    syncPlayPauseButton();
+    if (state.running) {
+      startLoop();
+    }
   }
 
   function stepToNextEvent() {
@@ -269,6 +334,9 @@
       ensureEventsAhead();
       recordTokenHistory();
       render(performance.now());
+      window.setTimeout(() => {
+        if (!state.running) render(performance.now());
+      }, FIRE_FLASH_MS + 25);
     }
   }
 
@@ -417,40 +485,42 @@
     const t2Low = Math.max(0.1, state.meanT2 - T2_HALF_WIDTH);
     const t2High = state.meanT2 + T2_HALF_WIDTH;
 
-    dom.valT1.textContent = `${fmtNum(state.meanT1, 2)} u.t.`;
-    dom.valT2.textContent = `${fmtNum(state.meanT2, 2)} u.t.`;
-    dom.valSpeed.textContent = `${fmtNum(state.speed, 1)}× u.t./s`;
+    if (dom.valT1) dom.valT1.textContent = `${fmtNum(state.meanT1, 2)} u.t.`;
+    if (dom.valT2) dom.valT2.textContent = `${fmtNum(state.meanT2, 2)} u.t.`;
+    if (dom.valSpeed) dom.valSpeed.textContent = `${fmtNum(getSafeSpeed(), 1)}× u.t./s`;
 
     if (state.stochastic) {
-      dom.rangeT1.textContent = `Intervalo uniforme: [${fmtNum(t1Low, 2)}; ${fmtNum(t1High, 2)}]`;
-      dom.rangeT2.textContent = `Intervalo uniforme: [${fmtNum(t2Low, 2)}; ${fmtNum(t2High, 2)}]`;
+      if (dom.rangeT1) dom.rangeT1.textContent = `Intervalo uniforme: [${fmtNum(t1Low, 2)}; ${fmtNum(t1High, 2)}]`;
+      if (dom.rangeT2) dom.rangeT2.textContent = `Intervalo uniforme: [${fmtNum(t2Low, 2)}; ${fmtNum(t2High, 2)}]`;
       if (dom.labelT1) dom.labelT1.textContent = `M₁ (T₁≈${fmtNum(state.meanT1, 1)})`;
       if (dom.labelT2) dom.labelT2.textContent = `M₂ (T₂≈${fmtNum(state.meanT2, 1)})`;
     } else {
-      dom.rangeT1.textContent = "Modo determinístico (Surrogate fixo)";
-      dom.rangeT2.textContent = "Modo determinístico (Surrogate fixo)";
+      if (dom.rangeT1) dom.rangeT1.textContent = "Modo determinístico (Surrogate fixo)";
+      if (dom.rangeT2) dom.rangeT2.textContent = "Modo determinístico (Surrogate fixo)";
       if (dom.labelT1) dom.labelT1.textContent = `M₁ (T₁=${fmtNum(state.meanT1, 1)})`;
       if (dom.labelT2) dom.labelT2.textContent = `M₂ (T₂=${fmtNum(state.meanT2, 1)})`;
     }
 
     const rhoRef = 1.0 / Math.max(state.meanT1, state.meanT2);
-    dom.kpiRhoRef.textContent = `Ref. gargalo: ${fmtNum(rhoRef, 4)}/u.t.`;
+    if (dom.kpiRhoRef) dom.kpiRhoRef.textContent = `Ref. gargalo: ${fmtNum(rhoRef, 4)}/u.t.`;
 
     const isNominal = Math.abs(state.meanT1 - 3.0) < 1e-6 && Math.abs(state.meanT2 - 4.0) < 1e-6;
     const isPerturbed = Math.abs(state.meanT1 - 3.0) < 1e-6 && Math.abs(state.meanT2 - 4.2) < 1e-6;
 
-    dom.btnNominal.classList.toggle("active", isNominal);
-    dom.btnPerturbed.classList.toggle("active-perturbed", isPerturbed);
+    if (dom.btnNominal) dom.btnNominal.classList.toggle("active", isNominal);
+    if (dom.btnPerturbed) dom.btnPerturbed.classList.toggle("active-perturbed", isPerturbed);
 
-    if (isNominal) {
-      dom.regimeBadge.textContent = "Regime: Nominal (E[T₂]=4,0)";
-      dom.regimeBadge.className = "badge badge-nominal";
-    } else if (isPerturbed) {
-      dom.regimeBadge.textContent = "Regime: Perturbado (E[T₂]=4,2)";
-      dom.regimeBadge.className = "badge badge-perturbed";
-    } else {
-      dom.regimeBadge.textContent = `Regime: Personalizado (E[T₂]=${fmtNum(state.meanT2, 1)})`;
-      dom.regimeBadge.className = "badge badge-perturbed";
+    if (dom.regimeBadge) {
+      if (isNominal) {
+        dom.regimeBadge.textContent = "Regime: Nominal (E[T₂]=4,0)";
+        dom.regimeBadge.className = "badge badge-nominal";
+      } else if (isPerturbed) {
+        dom.regimeBadge.textContent = "Regime: Perturbado (E[T₂]=4,2)";
+        dom.regimeBadge.className = "badge badge-perturbed";
+      } else {
+        dom.regimeBadge.textContent = `Regime: Personalizado (E[T₂]=${fmtNum(state.meanT2, 1)})`;
+        dom.regimeBadge.className = "badge badge-perturbed";
+      }
     }
   }
 
@@ -698,25 +768,35 @@
     }
 
     // Telemetria KPIs
-    dom.kpiTime.textContent = `${fmtNum(state.t, 1)} u.t.`;
-    dom.kpiPieces.textContent = `Concluídas (z₂): ${counts.z2} peças`;
+    if (dom.kpiTime) dom.kpiTime.textContent = `${fmtNum(state.t, 1)} u.t.`;
+    if (dom.kpiPieces) dom.kpiPieces.textContent = `Concluídas (z₂): ${counts.z2} peças`;
 
-    dom.kpiBuf2.textContent = `${mBuf2} ${mBuf2 === 1 ? "ficha" : "fichas"}`;
-    dom.kpiCardBuf2.classList.toggle("kpi-warn", buf2Severity === "warn");
-    dom.kpiCardBuf2.classList.toggle("kpi-crit", buf2Severity === "crit");
+    if (dom.kpiBuf2) dom.kpiBuf2.textContent = `${mBuf2} ${mBuf2 === 1 ? "ficha" : "fichas"}`;
+    if (dom.kpiCardBuf2) {
+      dom.kpiCardBuf2.classList.toggle("kpi-warn", buf2Severity === "warn");
+      dom.kpiCardBuf2.classList.toggle("kpi-crit", buf2Severity === "crit");
+    }
 
     if (buf2Severity === "crit") {
-      dom.kpiBuf2Status.textContent = "ALERTA: Explosão de estoque (>15)";
-      dom.stabilityBadge.textContent = "2º Buffer: Explosão";
-      dom.stabilityBadge.className = "badge badge-crit";
+      if (dom.kpiBuf2Status) dom.kpiBuf2Status.textContent = "ALERTA: Explosão de estoque (>15)";
+      if (dom.stabilityBadge) {
+        dom.stabilityBadge.textContent = "2º Buffer: Explosão";
+        dom.stabilityBadge.className = "badge badge-crit";
+      }
     } else if (buf2Severity === "warn") {
-      dom.kpiBuf2Status.textContent = "Atenção: Acúmulo elevado (>5)";
-      dom.stabilityBadge.textContent = "2º Buffer: Alerta";
-      dom.stabilityBadge.className = "badge badge-warn";
+      if (dom.kpiBuf2Status) dom.kpiBuf2Status.textContent = "Atenção: Acúmulo elevado (>5)";
+      if (dom.stabilityBadge) {
+        dom.stabilityBadge.textContent = "2º Buffer: Alerta";
+        dom.stabilityBadge.className = "badge badge-warn";
+      }
     } else {
-      dom.kpiBuf2Status.textContent = `M₁: ${mM1Busy ? "Ocupada" : "Livre"} · M₂: ${mM2Busy ? "Ocupada" : "Livre"}`;
-      dom.stabilityBadge.textContent = "2º Buffer: Estável";
-      dom.stabilityBadge.className = "badge badge-stable";
+      if (dom.kpiBuf2Status) {
+        dom.kpiBuf2Status.textContent = `M₁: ${mM1Busy ? "Ocupada" : "Livre"} · M₂: ${mM2Busy ? "Ocupada" : "Livre"}`;
+      }
+      if (dom.stabilityBadge) {
+        dom.stabilityBadge.textContent = "2º Buffer: Estável";
+        dom.stabilityBadge.className = "badge badge-stable";
+      }
     }
 
     if (counts.x2 > 0) {
@@ -725,22 +805,22 @@
       let sumW = 0;
       for (let k = winStart; k < counts.x2; k++) sumW += state.W[k];
       const avgW = sumW / (counts.x2 - winStart);
-      dom.kpiWait.textContent = `${fmtNum(lastW, 2)} u.t.`;
-      dom.kpiWaitAvg.textContent = `Média (últ. ${counts.x2 - winStart}): ${fmtNum(avgW, 2)} u.t.`;
+      if (dom.kpiWait) dom.kpiWait.textContent = `${fmtNum(lastW, 2)} u.t.`;
+      if (dom.kpiWaitAvg) dom.kpiWaitAvg.textContent = `Média (últ. ${counts.x2 - winStart}): ${fmtNum(avgW, 2)} u.t.`;
     } else {
-      dom.kpiWait.textContent = "—";
-      dom.kpiWaitAvg.textContent = "Aguardando 1ª peça em M₂";
+      if (dom.kpiWait) dom.kpiWait.textContent = "—";
+      if (dom.kpiWaitAvg) dom.kpiWaitAvg.textContent = "Aguardando 1ª peça em M₂";
     }
 
     if (counts.z2 >= 2) {
       const kEnd = counts.z2 - 1;
       const kStart = Math.max(0, kEnd - 30);
       const dt = state.z2[kEnd] - state.z2[kStart];
-      if (dt > 1e-9) {
+      if (dt > 1e-9 && dom.kpiRho) {
         const rho = (kEnd - kStart) / dt;
         dom.kpiRho.textContent = `${fmtNum(rho, 4)}/u.t.`;
       }
-    } else {
+    } else if (dom.kpiRho) {
       dom.kpiRho.textContent = "—";
     }
 
@@ -748,20 +828,37 @@
   }
 
   function tick(nowMs) {
+    state.rafId = null;
+
+    const ts =
+      typeof nowMs === "number" && Number.isFinite(nowMs)
+        ? nowMs
+        : performance.now();
+
     if (state.running) {
       if (state.lastFrameTs !== null) {
-        const dtRealSec = Math.min(0.1, (nowMs - state.lastFrameTs) / 1000.0);
-        state.t += dtRealSec * state.speed;
-        ensureEventsAhead();
-        recordTokenHistory();
+        const rawDt = (ts - state.lastFrameTs) / 1000.0;
+        const dtRealSec =
+          Number.isFinite(rawDt) && rawDt > 0 ? Math.min(0.1, rawDt) : 0.0;
+        const speed = getSafeSpeed();
+        if (dtRealSec > 0 && speed > 0) {
+          state.t += dtRealSec * speed;
+          ensureEventsAhead();
+          recordTokenHistory();
+        }
       }
-      state.lastFrameTs = nowMs;
+      state.lastFrameTs = ts;
     } else {
       state.lastFrameTs = null;
     }
 
-    render(nowMs);
-    window.requestAnimationFrame(tick);
+    try {
+      render(ts);
+    } finally {
+      if (state.running && state.rafId === null) {
+        state.rafId = window.requestAnimationFrame(tick);
+      }
+    }
   }
 
   function bindDOM() {
@@ -883,13 +980,17 @@
     });
 
     dom.sliderT1.addEventListener("input", () => {
-      state.meanT1 = parseFloat(dom.sliderT1.value);
+      const parsed = parseFloat(dom.sliderT1.value);
+      if (!Number.isFinite(parsed) || parsed <= 0) return;
+      state.meanT1 = parsed;
       updateParameterLabels();
       invalidateFutureEvents();
     });
 
     dom.sliderT2.addEventListener("input", () => {
-      state.meanT2 = parseFloat(dom.sliderT2.value);
+      const parsed = parseFloat(dom.sliderT2.value);
+      if (!Number.isFinite(parsed) || parsed <= 0) return;
+      state.meanT2 = parsed;
       updateParameterLabels();
       invalidateFutureEvents();
     });
@@ -901,27 +1002,35 @@
     });
 
     dom.sliderSpeed.addEventListener("input", () => {
-      state.speed = parseFloat(dom.sliderSpeed.value);
+      const parsed = parseFloat(dom.sliderSpeed.value);
+      if (Number.isFinite(parsed) && parsed > 0) {
+        state.speed = parsed;
+      }
       updateParameterLabels();
     });
 
     dom.btnPlayPause.addEventListener("click", () => {
-      state.running = !state.running;
-      dom.btnPlayPause.textContent = state.running ? "Pausar" : "Continuar";
-      if (!state.running) state.lastFrameTs = null;
+      setRunning(!state.running);
     });
 
     dom.btnStep.addEventListener("click", () => {
       if (state.running) {
-        state.running = false;
-        dom.btnPlayPause.textContent = "Continuar";
-        state.lastFrameTs = null;
+        setRunning(false);
       }
       stepToNextEvent();
     });
 
     dom.btnReset.addEventListener("click", () => {
       resetSimulation();
+    });
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) {
+        state.lastFrameTs = null;
+      } else if (state.running) {
+        state.lastFrameTs = null;
+        startLoop();
+      }
     });
 
     for (const tab of dom.chartTabs) {
@@ -949,10 +1058,10 @@
 
   function init() {
     bindDOM();
+    syncParametersFromDOM();
     bindEvents();
     updateParameterLabels();
     resetSimulation();
-    window.requestAnimationFrame(tick);
   }
 
   if (document.readyState === "loading") {
