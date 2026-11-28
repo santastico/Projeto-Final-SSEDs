@@ -1,0 +1,21 @@
+\begin{table}[htbp]
+\centering
+\small
+\caption{Resultados consolidados das simulações estocásticas (IC 95\%).}
+\label{tab:resultados_simulacao}
+\begin{tabular}{llccccc}
+\toprule
+Regime & Cenário & $\hat{\theta}$ & IC 95\% ($W$) & $\hat{\rho}$ & IC 95\% ($\rho$) & Estável \\
+\midrule
+NOMINAL & Cenário 1 — Malha Aberta & 5504.41 & [5491.84, 5516.98] & 0.2500 & [0.2499, 0.2501] & Não \\
+NOMINAL & Cenário 2 — Realimentação em z1 & 7.16 & [6.83, 7.50] & 0.2493 & [0.2493, 0.2494] & Sim \\
+NOMINAL & Cenário 3 — Realimentação Causalizada (z1, z2) & 5.29 & [5.28, 5.29] & 0.2456 & [0.2456, 0.2457] & Sim \\
+NOMINAL & Cenário 4 — Controle Dinâmico Recursivo (z2) & 5.04 & [5.04, 5.04] & 0.1995 & [0.1994, 0.1995] & Sim \\
+\addlinespace
+PERTURBED & Cenário 1 — Malha Aberta & 6604.51 & [6591.94, 6617.08] & 0.2381 & [0.2380, 0.2382] & Não \\
+PERTURBED & Cenário 2 — Realimentação em z1 & 1040.79 & [1030.71, 1050.87] & 0.2381 & [0.2380, 0.2382] & Não \\
+PERTURBED & Cenário 3 — Realimentação Causalizada (z1, z2) & 5.63 & [5.62, 5.63] & 0.2377 & [0.2377, 0.2378] & Sim \\
+PERTURBED & Cenário 4 — Controle Dinâmico Recursivo (z2) & 5.06 & [5.06, 5.06] & 0.1974 & [0.1974, 0.1975] & Sim \\
+\bottomrule
+\end{tabular}
+\end{table}

@@ -1,0 +1,439 @@
+\documentclass[a4paper]{ifacconf}
+
+\def\portugues{1}
+
+\usepackage[brazil,english]{babel}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{graphicx}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{url}
+\usepackage{booktabs}
+\usepackage[round]{natbib}
+
+% Preserva "Abstract:" em negrito com espaço no cabeçalho da classe ifacconf sob babel
+\addto\captionsenglish{\renewcommand{\abstractname}{\textbf{Abstract:\ }}}
+
+% Ambientes matemáticos em português (padrão SBA / ifacconf)
+\theoremstyle{plain}
+\newtheorem{teorema}{Teorema}
+\newtheorem{lema}[teorema]{Lema}
+\newtheorem{corolario}[teorema]{Corolário}
+\theoremstyle{definition}
+\newtheorem{definicao}{Definição}
+\newtheorem{observacao}{Observação}
+\newenvironment{prova}%
+  {\par\addvspace{\theorempreskipamount}\noindent
+   {\upshape\bfseries Prova.}\enspace\ignorespaces}%
+  {\hfill$\square$\par\addvspace{\theorempreskipamount}}
+
+% Macros de notação em Álgebra Tropical (Max-Plus)
+\newcommand{\mpzero}{\bar{0}}
+\newcommand{\mpone}{\bar{1}}
+\newcommand{\rresid}{\mathbin{/\!\circ}}
+\newcommand{\rmax}{\mathbb{R}_{\max}}
+
+\begin{document}
+\begin{frontmatter}
+
+\title{Balanceamento e Análise de Robustez de Grafos de Eventos Temporizados Incertos via Modelo Surrogate Determinístico\thanksref{footnoteinfo}}
+
+\thanks[footnoteinfo]{Trabalho final desenvolvido no âmbito da disciplina de Simulação de Sistemas Dinâmicos a Eventos Discretos, Universidade Federal de Minas Gerais (UFMG) / PPGEE.}
+
+\author[First]{Gabriel Santos Pereira}
+% Para incluir coautores, descomente a linha abaixo:
+% \author[First]{Nome do Coautor}
+
+\address[First]{Graduação em Engenharia de Controle e Automação, Universidade Federal de Minas Gerais (UFMG), Av.\ Antônio Carlos 6627, Belo Horizonte, MG, Brasil (e-mail: gsp2022@ufmg.br).}
+
+\begin{abstract}
+Timed Event Graphs (TEGs) yield linear state-space models in Tropical (Max-Plus) Algebra for synchronized manufacturing systems. Under stochastic processing times, however, upstream stations faster than the bottleneck cause unbounded buffer growth, and nominally designed controllers may lose stability under parameter drift. This paper synthesizes and evaluates four input-control laws derived via a Deterministic Surrogate Model for a two-station serial TEG ($E[T_1] = 3.0$, $E[T_2] = 4.0$ t.u.): (1) open loop; (2) causalized $z_1$ feedback; (3) causalized feedback from $z_2$; and (4) dynamic output feedback from $z_2$. Independent Replications ($R = 10$, $N = 10{,}000$, $M = 1{,}000$, 95\% CI) under Nominal ($T_2 \sim U[3.7,\,4.3]$) and Perturbed ($T_2 \sim U[3.9,\,4.5]$) regimes show open-loop divergence ($\hat{\theta} = 5504.41$ and $6604.51$) and loss of stability of $z_1$ feedback under perturbation ($\hat{\theta} = 7.16 \to 1040.79$). Scenarios~3 and~4 achieve robust stabilization ($\hat{\theta} \le 5.63$): Scenario~3 preserves throughput ($\hat{\rho} = 0.2456$ and $0.2377$) with $l = 3$ causalization and $z_1$ sensing, whereas Scenario~4 ($m = 4$) minimizes waiting time ($\hat{\theta} \le 5.06$) at $\hat{\rho} \approx 0.20$ ($\lambda_{\mathrm{MF}} = 20/4 = 5.0$). Tuning $m = 5$ restores throughput ($\hat{\rho} = 0.2455$ and $0.2379$) with output-only simplicity.
+
+\vskip 1mm
+\selectlanguage{brazil}
+\noindent\textbf{Resumo:} Grafos de Eventos Temporizados (GETs) fornecem modelos lineares em espaço de estados na Álgebra Tropical (Max-Plus) para manufatura sincronizada. Sob tempos estocásticos, contudo, estações a montante mais rápidas que o gargalo geram acúmulo ilimitado em buffers, e controladores nominais podem perder estabilidade sob derivas paramétricas. Este artigo sintetiza e avalia quatro estratégias de controle via Modelo Surrogate Determinístico para um GET serial de duas estações ($E[T_1] = 3{,}0$, $E[T_2] = 4{,}0$ u.t.): (1) malha aberta; (2) realimentação causalizada em $z_1$; (3) realimentação causalizada em $z_2$; e (4) controle dinâmico em $z_2$. Replicações Independentes ($R = 10$, $N = 10.000$, $M = 1.000$, IC 95\%) nos regimes Nominal ($T_2 \sim U[3{,}7;\,4{,}3]$) e Perturbado ($T_2 \sim U[3{,}9;\,4{,}5]$) confirmam a divergência em malha aberta ($\hat{\theta} = 5504{,}41$ e $6604{,}51$) e a instabilidade da realimentação em $z_1$ sob perturbação ($\hat{\theta} = 7{,}16 \to 1040{,}79$). Os Cenários~3 e~4 garantem robustez ($\hat{\theta} \le 5{,}63$): o Cenário~3 preserva a vazão ($\hat{\rho} = 0{,}2456$ e $0{,}2377$) com causalização $l = 3$ e medição de $z_1$, enquanto o Cenário~4 ($m = 4$) minimiza a espera ($\hat{\theta} \le 5{,}06$) com $\hat{\rho} \approx 0{,}20$ ($\lambda_{\mathrm{MF}} = 20/4 = 5{,}0$). O ajuste $m = 5$ recupera a vazão ($\hat{\rho} = 0{,}2455$ e $0{,}2379$) mantendo simplicidade e robustez.
+\end{abstract}
+
+\begin{keyword}
+Max-Plus Algebra; Timed Event Graphs; Residuation Theory; Stabilizing Control; Discrete-Event Simulation; Robustness.
+
+\vskip 1mm
+\noindent\textit{Palavras-chaves:} Álgebra Tropical; Grafos de Eventos Temporizados; Teoria da Residuação; Balanceamento e Estabilização; Simulação de SEDs; Robustez.
+\end{keyword}
+
+\end{frontmatter}
+
+\selectlanguage{brazil}
+
+% ============================================================================
+\section{Introdução}
+% ============================================================================
+
+Sistemas a Eventos Discretos (SEDs) constituem a classe de sistemas dinâmicos cuja evolução de estados decorre da ocorrência assíncrona de eventos discretos no tempo, abrangendo linhas automatizadas de manufatura, operações logísticas, redes de comunicação e processos de mineração~\citep{Cassandras_livro2008,Access2019Vale,MaiaAccess2022}. Dentre os formalismos gráficos disponíveis para sua modelagem, as Redes de Petri temporizadas destacam-se pela capacidade de representar paralelismo, sincronização e precedência de recursos~\citep{Murata-89,Jiacun-98}. Em particular, a subclasse livre de conflitos conhecida como \emph{Grafos de Eventos Temporizados} (GETs) admite uma descrição linear exata em equações de estado sobre a Álgebra Tropical (ou Álgebra Max-Plus), permitindo transferir ferramentas clássicas de análise espectral e teoria de controle para o domínio de eventos discretos~\citep{Baccelli-92,Cottenceau-01}.
+
+Em plantas industriais organizadas em série, a disparidade entre as velocidades nominais das estações de processamento representa um desafio operacional crítico: sempre que uma máquina a montante opera mais rapidamente do que a estação gargalo a jusante, a admissão irrestrita de peças provoca acúmulo ilimitado nos buffers intermediários. Tal desbalanceamento eleva o estoque em processo (\emph{Work-in-Process} -- WIP) e os tempos de permanência sem proporcionar qualquer acréscimo na vazão efetiva da linha. Para promover o balanceamento ótimo segundo critérios \emph{Just-in-Time}, diversas metodologias algébricas fundamentadas na Teoria da Residuação~\citep{Blyth-72} têm sido propostas para síntese de realimentação de estado e de saída sujeitas a restrições temporais e de causalidade~\citep{Maia-Aut11,MarianoGoncalves2017Automatica,MaiaControlLett2025}.
+
+Na prática fabril, entretanto, os tempos de processamento não são constantes determinísticas, mas variáveis aleatórias sujeitas tanto a flutuações estocásticas intrínsecas quanto a derivas paramétricas decorrentes de desgaste de ferramentas ou degradação operacional. Embora existam abordagens robustas baseadas em análise intervalar sobre dioides~\citep{Lhommeau-04}, uma estratégia amplamente empregada em engenharia consiste em adotar um \emph{Modelo Surrogate Determinístico} -- substituindo as variáveis aleatórias de tempo de processamento por suas esperanças matemáticas nominais para efetuar a síntese algébrica dos controladores -- e validar posteriormente o desempenho em malha fechada sob incertezas por meio de simulação computacional estocástica~\citep{Banks-00,MaiaAccess2022}.
+
+Diante desse cenário, o objetivo deste trabalho é sintetizar formalmente, implementar computacionalmente e comparar quatro estratégias de controle de entrada para um GET incerto de duas estações em série: (i) operação em malha aberta; (ii) realimentação estática causalizada sobre a saída da primeira estação ($z_1$); (iii) realimentação causalizada obtida a partir da saída final ($z_2$); e (iv) controle dinâmico recursivo sobre a saída ($z_2$). Como contribuições principais, avalia-se rigorosamente a estabilidade do buffer intermediário, a vazão e a robustez dos quatro cenários nos regimes Nominal e Perturbado via Método das Replicações Independentes, além de apresentar uma demonstração algébrica e verificação empírica do compromisso entre vazão e número de fichas $m$ no controlador dinâmico.
+
+O restante deste artigo está organizado da seguinte forma. A Seção~\ref{sec:literatura} revisa os conceitos fundamentais de GETs, Álgebra Tropical, Teoria da Residuação e estimação estatística em simulações não-terminantes. A Seção~\ref{sec:modelagem} apresenta a modelagem da planta, o Modelo Surrogate Determinístico e a síntese formal dos quatro cenários de controle. A Seção~\ref{sec:metodologia} detalha o protocolo experimental, o teste de robustez e a arquitetura modular desenvolvida em Python. A Seção~\ref{sec:resultados} discute os resultados quantitativos, incluindo a análise crítica do \emph{trade-off} de vazão no Cenário~4 e o experimento complementar com $m = 5$. Por fim, a Seção~\ref{sec:conclusao} sintetiza as conclusões e aponta perspectivas de trabalhos futuros.
+
+% ============================================================================
+\section{Conceitos e Resultados da Literatura}
+\label{sec:literatura}
+% ============================================================================
+
+\subsection{Grafos de Eventos Temporizados (GETs)}
+
+Redes de Petri constituem grafos bipartidos direcionados compostos por lugares e transições que capturam formalmente relações de precedência, concorrência e sincronização em SEDs~\citep{Murata-89}. Incorporando tempos mínimos de permanência de fichas nos lugares, obtêm-se as Redes de Petri P-temporizadas~\citep{Jiacun-98}.
+
+\begin{definicao}[Grafo de Eventos Temporizado]
+\label{def:get}
+Um \emph{Grafo de Eventos Temporizado} (GET) é uma Rede de Petri P-temporizada $\mathcal{N} = (\mathcal{P}, \mathcal{T}, \mathcal{F}, m_0, \tau)$ na qual todo lugar $p \in \mathcal{P}$ possui exatamente uma transição de entrada e uma transição de saída, isto é, $|\bullet p| = |p \bullet| = 1$, onde $m_0 : \mathcal{P} \to \mathbb{N}$ denota a marcação inicial de fichas e $\tau : \mathcal{P} \to \mathbb{R}_{\ge 0}$ atribui o tempo mínimo de permanência em cada lugar~\citep{Baccelli-92}.
+\end{definicao}
+
+A restrição estrutural $|\bullet p| = |p \bullet| = 1$ elimina conflitos de decisão, assegurando que cada disparo da transição $t_i$ seja regido exclusivamente pelo instante em que todas as fichas de seus lugares precedentes completaram seus respectivos tempos de permanência. Associando a cada transição interna $x_i$ a função datadora $x_i(k)$ -- instante do $k$-ésimo disparo -- estabelece-se um isomorfismo direto entre a dinâmica temporal de um GET e um sistema linear em Álgebra Tropical~\citep{Baccelli-92,Cottenceau-01}.
+
+\subsection{Álgebra Tropical e Teoria da Residuação}
+
+\begin{definicao}[Semianel Idempotente Max-Plus]
+\label{def:maxplus}
+A \emph{Álgebra Tropical} (ou Álgebra Max-Plus) é o semianel idempotente $(\rmax, \oplus, \otimes)$ definido sobre o conjunto $\rmax = \mathbb{R} \cup \{-\infty\}$ munido das operações
+\begin{equation}
+  a \oplus b = \max(a, b), \qquad a \otimes b = a + b,
+\end{equation}
+com elemento neutro aditivo $\mpzero = -\infty$ (absorvente para $\otimes$) e elemento neutro multiplicativo $\mpone = 0$. A operação $\oplus$ induz a relação de ordem parcial canônica
+\begin{equation}
+  a \preceq b \;\Longleftrightarrow\; b = a \oplus b,
+\end{equation}
+que coincide com a ordem usual em $\mathbb{R} \cup \{-\infty\}$~\citep{Baccelli-92}.
+\end{definicao}
+
+No dioide completo $\overline{\mathbb{R}}_{\max} = \rmax \cup \{+\infty\}$, estende-se o produto pela convenção $\mpzero \otimes (+\infty) = \mpzero$. As operações estendem-se naturalmente para matrizes $A, C \in \rmax^{m \times p}$ e $B \in \rmax^{p \times n}$ por $(A \oplus C)_{ij} = \max(A_{ij}, C_{ij})$ e $(A \otimes B)_{ij} = \bigoplus_{q=1}^{p} A_{iq} \otimes B_{qj}$. A matriz identidade $I_n \in \rmax^{n \times n}$ possui $\mpone$ na diagonal principal e $\mpzero$ fora dela; a potência matricial é $A^{\otimes k}$ (com $A^{\otimes 0} = I_n$), e a relação $A \preceq B$ aplica-se elemento a elemento.
+
+Todo GET com entradas externas $u(k) \in \rmax^p$, estados internos $x(k) \in \rmax^n$ e saídas medidas $y(k) \in \rmax^q$ admite, após a eliminação de dependências instantâneas, a representação padrão em espaço de estados~\citep{Baccelli-92,Maia-Aut11}:
+\begin{align}
+  x(k) &= A \otimes x(k - 1) \oplus B \otimes u(k), \label{eq:ss_state}\\
+  y(k) &= C \otimes x(k), \label{eq:ss_output}
+\end{align}
+com $A \in \rmax^{n \times n}$, $B \in \rmax^{n \times p}$ e $C \in \rmax^{q \times n}$. Ao grafo de precedência $\mathcal{G}(A)$ associa-se o maior autovalor $\lambda(A)$, correspondente ao máximo peso médio de circuito:
+\begin{equation}
+  \lambda(A) = \max_{k \in \{1,\dots,n\}} \max_{i \in \{1,\dots,n\}} \frac{(A^{\otimes k})_{ii}}{k},
+  \label{eq:eigenvalue}
+\end{equation}
+com $\lambda(A) = \mpzero$ se $\mathcal{G}(A)$ for acíclico. Fisicamente, $\lambda(A)$ determina o tempo de ciclo do gargalo do GET, limitando a taxa máxima de produção assintótica a $\rho_{\max} = 1 / \lambda(A)$~\citep{Baccelli-92}. Os autovetores associados $v$ satisfazendo $A \otimes v = \lambda(A) \otimes v$ correspondem às colunas críticas de $M_v = \bigoplus_{k=1}^{n} \bigl((-\lambda(A)) \otimes A\bigr)^{\otimes k}$ cuja diagonal vale $\mpone$.
+
+\begin{teorema}[Estrela de Kleene]
+\label{thm:kleene}
+Seja $G \in \rmax^{n \times n}$ uma matriz quadrada tal que $\lambda(G) \preceq \mpone$ (todos os circuitos de $\mathcal{G}(G)$ possuem peso não positivo). Então a série
+\begin{equation}
+  G^* = \bigoplus_{k=0}^{\infty} G^{\otimes k} = I_n \oplus G \oplus G^{\otimes 2} \oplus \dots \oplus G^{\otimes (n-1)}
+\end{equation}
+converge em no máximo $n - 1$ potências, e a menor solução da equação implícita $x = G \otimes x \oplus b$ é dada exatamente por $x = G^* \otimes b$~\citep{Baccelli-92}.
+\end{teorema}
+
+Como a adição $\oplus$ é idempotente e não invertível, a resolução de inequações lineares no dioide apoia-se na Teoria da Residuação desenvolvida por \cite{Blyth-72} e aplicada a SEDs por \cite{Baccelli-92} e \cite{Cottenceau-01}.
+
+\begin{definicao}[Operadores de Residuação]
+\label{def:residuation}
+Considere matrizes $A \in \overline{\mathbb{R}}_{\max}^{m \times p}$, $B \in \overline{\mathbb{R}}_{\max}^{m \times n}$ e $D \in \overline{\mathbb{R}}_{\max}^{q \times n}$. A \emph{residuação à esquerda} $A \backslash B$ define a maior solução $X \in \overline{\mathbb{R}}_{\max}^{p \times n}$ de $A \otimes X \preceq B$, enquanto a \emph{residuação à direita} $B \rresid D$ define a maior solução $Y \in \overline{\mathbb{R}}_{\max}^{m \times q}$ de $Y \otimes D \preceq B$. Elemento a elemento, têm-se:
+\begin{align}
+  (A \backslash B)_{ij} &= \min_{k \in \{1,\dots,m\}} \bigl(B_{kj} - A_{ki}\bigr), \label{eq:left_resid}\\
+  (B \rresid D)_{ij} &= \min_{k \in \{1,\dots,n\}} \bigl(B_{ik} - D_{jk}\bigr), \label{eq:right_resid}
+\end{align}
+adotando-se a convenção de que qualquer parcela com denominador igual a $\mpzero = -\infty$ resulta em $+\infty$ (não restringindo o mínimo), inclusive quando o numerador também vale $\mpzero$.
+\end{definicao}
+
+No problema de balanceamento e estabilização de sistemas Max-Plus~\citep{Maia-Aut11,MarianoGoncalves2017Automatica,MaiaControlLett2025}, busca-se uma lei de realimentação $u(k) = F \otimes y(k-1)$ que imponha a um sub-autovetor admissível $v$ (tal que $A \otimes v \preceq \lambda \otimes v$) a condição de invariância $B \otimes F \otimes C \otimes v \preceq \lambda \otimes v$. Pela Definição~\ref{def:residuation}, o maior ganho estático que satisfaz tal restrição é obtido por dupla residuação:
+\begin{equation}
+  F_{\max} = \bigl(B \backslash (\lambda \otimes v)\bigr) \rresid (C \otimes v).
+  \label{eq:fmax}
+\end{equation}
+Sempre que $F_{\max}$ possuir entradas estritamente negativas (lei não causal), aplica-se a substituição sucessiva da dinâmica em malha fechada $A_{\mathrm{cl}} = A \oplus B \otimes F_{\max} \otimes C$ buscando o menor inteiro $l \ge 0$ tal que
+\begin{equation}
+  F_{\mathrm{causal}}(l) = F_{\max} \otimes C \otimes A_{\mathrm{cl}}^{\otimes l}
+  \label{eq:causalize}
+\end{equation}
+apresente todas as entradas finitas não negativas, originando uma realimentação causal deslocada de $m = l + 1$ eventos~\citep{MarianoGoncalves2017Automatica}.
+
+\subsection{Simulação Estocástica e Estimação de Parâmetros}
+
+Quando os tempos de permanência $\tau_p(k)$ são variáveis aleatórias, o desempenho estacionário do GET caracteriza uma \emph{simulação não-terminante}~\citep{Banks-00,Cassandras_livro2008}, cujo objetivo é estimar medidas de longo prazo eliminando o viés transitório inicial.
+
+No \emph{Método das Replicações Independentes}~\citep{Banks-00}, executam-se $R$ rodadas independentes de horizonte $N$ peças ($k = 0, \dots, N$), descartando-se as primeiras $M$ peças ($0 \le M < N$) correspondentes ao período de aquecimento (\emph{warm-up}). Para cada replicação $i \in \{1, \dots, R\}$, obtém-se uma realização independente do tempo médio de espera $L_i$ e da taxa de produção $\rho_i$:
+\begin{equation}
+  L_i = \frac{1}{N - M}\sum_{k=M+1}^{N} W_i(k), \qquad
+  \rho_i = \frac{N - M}{z_{2,i}(N) - z_{2,i}(M)}.
+  \label{eq:rep_metrics}
+\end{equation}
+Os estimadores pontuais não polarizados de esperança $\hat{\theta}$ e variância amostral $\hat{\Sigma}^2$ (analogamente para $\hat{\rho}$) são:
+\begin{equation}
+  \hat{\theta} = \frac{1}{R}\sum_{i=1}^{R} L_i, \qquad
+  \hat{\Sigma}^2 = \frac{1}{R - 1}\sum_{i=1}^{R} (L_i - \hat{\theta})^2.
+  \label{eq:mean_var}
+\end{equation}
+Como as $R$ médias de replicação são independentes e aproximadamente normalmente distribuídas pelo Teorema Central do Limite, o Intervalo de Confiança (IC) bicaudal de nível $1 - \alpha$ é construído pela distribuição $t$-Student com $R - 1$ graus de liberdade~\citep{Banks-00}:
+\begin{equation}
+  \mathrm{IC}_{1-\alpha} = \hat{\theta} \pm t_{R-1,\;\alpha/2}\sqrt{\frac{\hat{\Sigma}^2}{R}}.
+  \label{eq:ci}
+\end{equation}
+
+% ============================================================================
+\section{Modelagem da Planta e Síntese dos Controladores}
+\label{sec:modelagem}
+% ============================================================================
+
+\subsection{Planta Serial GET e Modelo Surrogate Determinístico}
+
+Considera-se uma linha de manufatura em série composta por duas máquinas ($M_1$ e $M_2$) com tempos de processamento aleatórios $T_1(k)$ e $T_2(k)$, acopladas por atrasos determinísticos de transporte/buffer $\tau_1 = 4{,}0$ u.t. (entrada até $M_1$) e $\tau_2 = 5{,}0$ u.t. (saída de $M_1$ até entrada de $M_2$). Sejam $u(k)$ a data de liberação da $k$-ésima peça na entrada e $x_j(k)$, $z_j(k)$ as datas de início e término de operação na máquina $M_j$ ($j = 1, 2$). As equações recursivas do GET em Álgebra Tropical são:
+\begin{align}
+  x_1(k) &= z_1(k - 1) \oplus 4 \otimes u(k), \nonumber\\
+  z_1(k) &= T_1(k) \otimes x_1(k), \nonumber\\
+  x_2(k) &= 5 \otimes z_1(k) \oplus z_2(k - 1), \nonumber\\
+  z_2(k) &= T_2(k) \otimes x_2(k),
+  \label{eq:plant_mp}
+\end{align}
+com condições iniciais $z_1(-1) = z_2(-1) = 0{,}0$ ($\mpone$). No regime estocástico nominal, os tempos de processamento seguem distribuições uniformes independentes $T_1(k) \sim U[2{,}6;\,3{,}4]$ e $T_2(k) \sim U[3{,}7;\,4{,}3]$, com esperanças $E[T_1] = 3{,}0$ e $E[T_2] = 4{,}0$ u.t. O tempo total de permanência da $k$-ésima peça entre $M_1$ e $M_2$ (transporte $\tau_2$ somado à espera em fila no 2º buffer) é definido por:
+\begin{equation}
+  W(k) = x_2(k) - z_1(k) \ge 5{,}0\ \text{u.t.}
+  \label{eq:wait_def}
+\end{equation}
+
+Para efetuar a síntese algébrica dos controladores, constrói-se o \emph{Modelo Surrogate Determinístico} substituindo $T_1(k)$ e $T_2(k)$ por seus valores médios nominais $T_1 = 3{,}0$ e $T_2 = 4{,}0$. Adotando o vetor de estado $x(k) = [x_1(k),\; z_1(k),\; x_2(k),\; z_2(k)]^T$ e substituindo as dependências simultâneas em~\eqref{eq:plant_mp}, obtém-se o modelo linear~\eqref{eq:ss_state} com:
+\begin{equation}
+  A = \begin{bmatrix}
+    \mpzero & 0  & \mpzero & \mpzero \\
+    \mpzero & 3  & \mpzero & \mpzero \\
+    \mpzero & 8  & \mpzero & 0 \\
+    \mpzero & 12 & \mpzero & 4
+  \end{bmatrix}, \qquad
+  B = \begin{bmatrix} 4 \\ 7 \\ 12 \\ 16 \end{bmatrix}.
+  \label{eq:surrogate_AB}
+\end{equation}
+
+Por~\eqref{eq:eigenvalue}, os únicos circuitos de $\mathcal{G}(A)$ são os autolaços em $z_1$ (peso $3$) e $z_2$ (peso $4$), donde
+\begin{equation}
+  \lambda(A) = \max(3,\,4) = 4{,}0, \quad \rho_{\max} = \frac{1}{4{,}0} = 0{,}25\ \text{peças/u.t.}
+\end{equation}
+Para o vetor de resposta ao impulso unitário $v = B \otimes \mpone = [4,\; 7,\; 12,\; 16]^T$, verifica-se que $A \otimes v = [7,\; 10,\; 16,\; 20]^T \preceq [8,\; 11,\; 16,\; 20]^T = \lambda(A) \otimes v$, confirmando que $v$ é um sub-autovetor válido para síntese de controle balanceador~\citep{Maia-Aut11,MaiaControlLett2025}.
+
+\subsection{Síntese dos Quatro Cenários de Controle}
+
+\subsubsection{Cenário 1 -- Malha Aberta.}
+Não há malha de realimentação ($F = \mpzero$), de modo que o comando de entrada permanece irrestrito na origem temporal ($u(k) = 0{,}0$ u.t., equivalente a $u(k) = \mpone$ em Álgebra Tropical; para $k \ge 1$, o termo $4 + u(k) = 4$ é dominado por $z_1(k-1) \ge 7$, caracterizando evolução livre de $M_1$). Em virtude de $E[T_1] = 3{,}0 < E[T_2] = 4{,}0$, $M_1$ alimenta continuamente o segundo buffer acima da capacidade de $M_2$, levando $E[W(k)] \to \infty$.
+
+\subsubsection{Cenário 2 -- Realimentação de Saída em $z_1$.}
+Mede-se exclusivamente a saída da primeira estação, $y_1(k) = C_1 \otimes x(k)$, com $C_1 = [\mpzero\;\; \mpone\;\; \mpzero\;\; \mpzero]$ e $C_1 \otimes v = 7$. Aplicando a fórmula de residuação~\eqref{eq:fmax} com $B \backslash (\lambda \otimes v) = 4$:
+\begin{equation}
+  F_{\max}^{(1)} = \bigl(B \backslash (\lambda \otimes v)\bigr) \rresid (C_1 \otimes v) = 4 - 7 = -3.
+\end{equation}
+Sendo $F_{\max}^{(1)} = -3 < 0$ (não causal), aplica-se a causalização~\eqref{eq:causalize} com $A_{\mathrm{cl}}^{(1)} = A \oplus B \otimes F_{\max}^{(1)} \otimes C_1$. Em $l = 1$ obtém-se a matriz causal $F_{\mathrm{causal}}(1) = [\mpzero\;\; 1\;\; \mpzero\;\; \mpzero]$, conduzindo à lei com atraso $m = l + 1 = 2$:
+\begin{equation}
+  u(k) = 1 \otimes z_1(k - 2) = 1{,}0 + z_1(k - 2),
+  \label{eq:ctrl_c2}
+\end{equation}
+com condição inicial $u(k) = 1{,}0$ para $k < 2$ ($z_1(k-2) = 0$).
+
+\subsubsection{Cenário 3 -- Realimentação Causalizada em $z_2$.}
+Mede-se a saída final da planta, $y_2(k) = C_2 \otimes x(k)$, com $C_2 = [\mpzero\;\; \mpzero\;\; \mpzero\;\; \mpone]$ e $C_2 \otimes v = 16$. Por~\eqref{eq:fmax}:
+\begin{equation}
+  F_{\max}^{(2)} = \bigl(B \backslash (\lambda \otimes v)\bigr) \rresid (C_2 \otimes v) = 4 - 16 = -12,
+\end{equation}
+novamente não causal. Avaliando~\eqref{eq:causalize} com $A_{\mathrm{cl}}^{(2)} = A \oplus B \otimes F_{\max}^{(2)} \otimes C_2$, obtém-se sucessivamente:
+\begin{align*}
+  l = 1 &: F_{\mathrm{causal}}(1) = [\mpzero\;\; 0\;\; \mpzero\;\; -8] \quad (\text{não causal}), \\
+  l = 2 &: F_{\mathrm{causal}}(2) = [\mpzero\;\; 4\;\; \mpzero\;\; -4] \quad (\text{não causal}), \\
+  l = 3 &: F_{\mathrm{causal}}(3) = [\mpzero\;\; 8\;\; \mpzero\;\; 0] \quad\;\; (\text{causal}).
+\end{align*}
+Resulta, portanto, o controlador causal de deslocamento $m = l + 1 = 4$:
+\begin{align}
+  u(k) &= 8 \otimes z_1(k - 4) \oplus z_2(k - 4) \nonumber\\
+       &= \max\bigl(8{,}0 + z_1(k - 4),\; z_2(k - 4)\bigr),
+  \label{eq:ctrl_c3}
+\end{align}
+com condição inicial $u(k) = \max(8{,}0;\,0{,}0) = 8{,}0$ para $k < 4$. Destaca-se que a causalização da realimentação originalmente projetada apenas sobre $z_2$ elevou a complexidade algébrica ($l = 3$) e reintroduziu a necessidade de observar também a saída intermediária $z_1$.
+
+\subsubsection{Cenário 4 -- Controle Dinâmico Recursivo em $y = z_2$.}
+Para eliminar a medição de $z_1$ e o procedimento de causalização, adota-se um controlador dinâmico recursivo de saída com estrutura canônica:
+\begin{equation}
+  u(k) = \alpha \otimes \bigl[u(k - 1) \oplus y_2(k - m)\bigr].
+  \label{eq:ctrl_c4_gen}
+\end{equation}
+Adotando $\alpha = \lambda(A) = 4{,}0$ e calculando o ganho de laço de caminho direto $\lambda(B \otimes C_2) = 16{,}0$, o critério clássico de dimensionamento de fichas impõe:
+\begin{equation}
+  m \ge \left\lceil \frac{\lambda(B \otimes C_2)}{\lambda(A)} \right\rceil = \left\lceil \frac{16}{4} \right\rceil = 4.
+  \label{eq:m_criterion}
+\end{equation}
+Para $m = 4$, obtém-se a lei puramente causal sobre $z_2$ e $u$:
+\begin{align}
+  u(k) &= 4 \otimes \bigl[u(k - 1) \oplus z_2(k - 4)\bigr] \nonumber\\
+       &= 4{,}0 + \max\bigl(u(k - 1),\; z_2(k - 4)\bigr),
+  \label{eq:ctrl_c4}
+\end{align}
+com inicialização causal $u(0) = 0{,}0$ e $u(k) = 4{,}0 + u(k-1)$ para $1 \le k < 4$ (onde $z_2(k-4) = \mpzero$).
+
+% ============================================================================
+\section{Metodologia Experimental e Implementação Computacional}
+\label{sec:metodologia}
+% ============================================================================
+
+\subsection{Protocolo de Simulação e Teste de Robustez}
+
+Cada um dos quatro controladores foi avaliado pelo Método das Replicações Independentes~\citep{Banks-00} segundo o protocolo: $R = 10$ replicações independentes, horizonte $N = 10.000$ peças por rodada e período de aquecimento $M = 1.000$ peças descartadas, gerando $9.000$ observações estacionárias por rodada ($800.000$ peças simuladas no experimento oficial). Os intervalos de confiança foram calculados ao nível de $95\%$ ($t_{9;\,0,025} = 2{,}2622$) para o tempo médio de espera $L_i$ e a taxa de produção $\rho_i$ definidos em~\eqref{eq:rep_metrics}.
+
+Para avaliar a \emph{robustez} frente a erros de modelagem e degradação da máquina gargalo sem ressintonia dos ganhos, conduziram-se experimentos em dois regimes:
+\begin{itemize}
+  \item \textbf{Regime Nominal:} $T_1 \sim U[2{,}6;\,3{,}4]$ ($E[T_1] = 3{,}0$) e $T_2 \sim U[3{,}7;\,4{,}3]$ ($E[T_2] = 4{,}0$), com capacidade teórica máxima $\rho_{\max} = 1/4{,}0 = 0{,}2500$ peças/u.t.
+  \item \textbf{Regime Perturbado:} $T_1 \sim U[2{,}6;\,3{,}4]$ ($E[T_1] = 3{,}0$) e $T_2 \sim U[3{,}9;\,4{,}5]$ ($E[T_2] = 4{,}2$, acréscimo de $+5\%$ no tempo médio de $M_2$), reduzindo a taxa teórica máxima do gargalo para $\rho_{\max} = 1/4{,}2 \approx 0{,}2381$ peças/u.t.
+\end{itemize}
+
+Em ambos os regimes, empregou-se a técnica de Números Aleatórios Comuns (\emph{Common Random Numbers}) gerados via \texttt{SeedSequence(42).spawn(10)}, garantindo independência entre replicações, comparação pareada justa entre controladores e reprodutibilidade integral.
+
+\subsection{Arquitetura Modular em Python e Verificação}
+
+Em substituição a ferramentas legadas como o ScicosLab, desenvolveu-se uma plataforma modular e reprodutível em Python~3.11 estruturada em três pacotes desacoplados:
+\begin{itemize}
+  \item \texttt{maxplus/}: biblioteca reutilizável baseada em \texttt{NumPy}, implementando aritmética Max-Plus com absorção segura de infinitos (\texttt{core.py}), residuação à esquerda e à direita (\texttt{residuation.py}), cálculo de autovalores/autovetores e algoritmo automático de causalização (\texttt{spectral.py});
+  \item \texttt{simulation/}: modelo da planta GET (\texttt{plant.py}), hierarquia orientada a objetos dos quatro controladores (\texttt{controllers.py}) e motor de replicações independentes com descarte de \emph{warm-up} (\texttt{runner.py});
+  \item \texttt{analysis/}: módulo estatístico $t$-Student via \texttt{SciPy} (\texttt{statistics}), geração automatizada de figuras vetoriais (\texttt{plotting}) e exportação de dados CSV e tabelas LaTeX (\texttt{latex\_export}).
+\end{itemize}
+
+A integridade numérica e algébrica foi verificada por uma suíte automatizada de $46$ testes unitários em \texttt{pytest} com $100\%$ de cobertura de linhas e desvios nos pacotes de produção, reproduzindo exatamente os ganhos e causalizações do Modelo Surrogate ($F_{\max}^{(1)} = -3$, $l = 1$; $F_{\max}^{(2)} = -12$, $l = 3$; $\lambda(B \otimes C_2) = 16$) e validando a biblioteca \texttt{maxplus/} em benchmarks analíticos independentes de análise espectral, residuação e estrela de Kleene.
+
+% ============================================================================
+\section{Resultados e Discussão}
+\label{sec:resultados}
+% ============================================================================
+
+A Tabela~\ref{tab:resultados_simulacao} apresenta os estimadores pontuais ($\hat{\theta}$, $\hat{\Sigma}^2$, $\hat{\rho}$) e os intervalos de confiança de $95\%$ obtidos nos quatro cenários oficiais para os regimes Nominal e Perturbado. As Figuras~\ref{fig:waiting_nominal} e~\ref{fig:waiting_perturbed} exibem as trajetórias amostrais $W(k)$ da primeira replicação (visão geral e ampliação dos controladores estabilizados), e a Figura~\ref{fig:robustness} compara diretamente ambos os regimes quanto ao tempo de espera (escala logarítmica) e à taxa de produção frente às referências teóricas.
+
+\begin{table*}[htbp]
+\begin{center}
+\caption{Resultados consolidados das simulações estocásticas ($R = 10$, $N = 10.000$, $M = 1.000$, IC de 95\%).}
+\label{tab:resultados_simulacao}
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{llcccccc}
+\toprule
+Regime & Cenário & $\hat{\theta}$ ($W$) & $\hat{\Sigma}^2$ ($W$) & IC 95\% ($W$) & $\hat{\rho}$ & IC 95\% ($\rho$) & Estável \\
+\midrule
+Nominal    & C1 -- Malha Aberta                      & $5504{,}41$ & $308{,}77$             & $[5491{,}84;\; 5516{,}98]$ & $0{,}2500$ & $[0{,}2499;\; 0{,}2501]$ & Não \\
+Nominal    & C2 -- Realimentação em $z_1$            & $7{,}16$    & $0{,}2164$             & $[6{,}83;\; 7{,}50]$       & $0{,}2493$ & $[0{,}2493;\; 0{,}2494]$ & Sim \\
+Nominal    & C3 -- Realim.\ Causalizada ($z_1, z_2$) & $5{,}29$    & $1{,}10 \times 10^{-5}$ & $[5{,}28;\; 5{,}29]$       & $0{,}2456$ & $[0{,}2456;\; 0{,}2457]$ & Sim \\
+Nominal    & C4 -- Controle Dinâmico ($z_2$, $m=4$)  & $5{,}04$    & $4{,}21 \times 10^{-6}$ & $[5{,}04;\; 5{,}04]$       & $0{,}1995$ & $[0{,}1994;\; 0{,}1995]$ & Sim \\
+\addlinespace
+Perturbado & C1 -- Malha Aberta                      & $6604{,}51$ & $308{,}77$             & $[6591{,}94;\; 6617{,}08]$ & $0{,}2381$ & $[0{,}2380;\; 0{,}2382]$ & Não \\
+Perturbado & C2 -- Realimentação em $z_1$            & $1040{,}79$ & $198{,}53$             & $[1030{,}71;\; 1050{,}87]$ & $0{,}2381$ & $[0{,}2380;\; 0{,}2382]$ & Não \\
+Perturbado & C3 -- Realim.\ Causalizada ($z_1, z_2$) & $5{,}63$    & $2{,}16 \times 10^{-5}$ & $[5{,}62;\; 5{,}63]$       & $0{,}2377$ & $[0{,}2377;\; 0{,}2378]$ & Sim \\
+Perturbado & C4 -- Controle Dinâmico ($z_2$, $m=4$)  & $5{,}06$    & $7{,}51 \times 10^{-6}$ & $[5{,}06;\; 5{,}06]$       & $0{,}1974$ & $[0{,}1974;\; 0{,}1975]$ & Sim \\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{table*}
+
+\begin{figure*}[htbp]
+  \begin{center}
+    \includegraphics[width=0.96\textwidth]{../outputs/figures/waiting_time_nominal.pdf}
+    \caption{Evolução do tempo de espera $W(k)$ no 2º buffer para o regime Nominal ($T_2 \sim U[3{,}7;\,4{,}3]$): (a) visão geral evidenciando a divergência linear da malha aberta; (b) ampliação sobre os controladores estabilizados (C2, C3 e C4).}
+    \label{fig:waiting_nominal}
+  \end{center}
+\end{figure*}
+
+\begin{figure*}[htbp]
+  \begin{center}
+    \includegraphics[width=0.96\textwidth]{../outputs/figures/waiting_time_perturbed.pdf}
+    \caption{Evolução do tempo de espera $W(k)$ no 2º buffer para o regime Perturbado ($T_2 \sim U[3{,}9;\,4{,}5]$): (a) visão geral mostrando a divergência da malha aberta (C1) e a instabilidade induzida no Cenário~2 (C2); (b) ampliação nos controladores robustos (C3 e C4).}
+    \label{fig:waiting_perturbed}
+  \end{center}
+\end{figure*}
+
+\begin{figure*}[htbp]
+  \begin{center}
+    \includegraphics[width=0.96\textwidth]{../outputs/figures/robustness_comparison.pdf}
+    \caption{Comparação de robustez entre os regimes Nominal e Perturbado com intervalos de confiança de 95\%: (a) tempo de espera médio $\hat{\theta}$ em escala logarítmica; (b) taxa de produção média $\hat{\rho}$ frente às referências teóricas ($0{,}2500$ e $0{,}2381$ peças/u.t.).}
+    \label{fig:robustness}
+  \end{center}
+\end{figure*}
+
+\subsection{Análise Comparativa dos Quatro Cenários}
+
+\subsubsection{Cenário 1 (Malha Aberta).}
+A operação sem realimentação exibe divergência linear pronunciada do tempo de espera em ambos os regimes (Figuras~\ref{fig:waiting_nominal}a e~\ref{fig:waiting_perturbed}a). No regime Nominal, a diferença de velocidades médias $E[T_2] - E[T_1] = 1{,}0$ u.t./peça implica trajetória média $W(k) \approx 5 + k$, cuja esperança sobre $k \in \{1001, \dots, 10000\}$ vale $5 + 5500{,}5 = 5505{,}5$ u.t., em total consonância com o valor estimado $\hat{\theta} = 5504{,}41$ ($[5491{,}84;\,5516{,}98]$). No regime Perturbado, a deriva eleva-se para $1{,}2$ u.t./peça, conduzindo a $\hat{\theta} = 6604{,}51$. Embora atinja integralmente a vazão do gargalo ($\hat{\rho} = 0{,}2500$ e $0{,}2381$), o acúmulo irrestrito de peças no segundo buffer inviabiliza essa configuração.
+
+\subsubsection{Cenário 2 (Realimentação em $z_1$).}
+No regime Nominal, o controlador~\eqref{eq:ctrl_c2} estabiliza o buffer em $\hat{\theta} = 7{,}16$ ($[6{,}83;\,7{,}50]$) e preserva $99{,}7\%$ da capacidade máxima ($\hat{\rho} = 0{,}2493$). Observa-se, porém, na Figura~\ref{fig:waiting_nominal}b, variabilidade considerável ($\hat{\Sigma}^2 = 0{,}2164$, com picos próximos a $17$ u.t.), pois o sincronismo nominal entre o ritmo regulado de $M_1$ ($\approx 4{,}0$) e o de $M_2$ ($4{,}0$) coloca o buffer sob um passeio aleatório refletido na barreira $\tau_2 = 5{,}0$. Sob a perturbação $E[T_2] = 4{,}2$, essa ausência de acoplamento com o gargalo revela-se fatal: monitorando apenas $z_1$, o controlador continua liberando peças a cada $\approx 4{,}0$ u.t., gerando deriva líquida de $\approx 0{,}2$ u.t./peça e fazendo o tempo de espera explodir para $\hat{\theta} = 1040{,}79$ ($[1030{,}71;\,1050{,}87]$), conforme evidenciado nas Figuras~\ref{fig:waiting_perturbed}a e~\ref{fig:robustness}a.
+
+\subsubsection{Cenário 3 (Realimentação Causalizada em $z_2$).}
+O controlador~\eqref{eq:ctrl_c3} assegura estabilização rigorosa e robusta nos dois regimes. No Nominal, o tempo de espera médio reduz-se para $\hat{\theta} = 5{,}29$ ($[5{,}28;\,5{,}29]$) -- apenas $0{,}29$ u.t.\ acima do atraso físico de transporte $\tau_2 = 5{,}0$ -- com variância $\hat{\Sigma}^2 = 1{,}10 \times 10^{-5}$ e taxa de produção $\hat{\rho} = 0{,}2456$ ($98{,}2\%$ do ótimo teórico). Sob perturbação, o termo $z_2(k-4)$ propaga imediatamente a desaceleração de $M_2$ à entrada da linha, mantendo o buffer rigidamente controlado em $\hat{\theta} = 5{,}63$ ($[5{,}62;\,5{,}63]$) e atingindo $\hat{\rho} = 0{,}2377$ ($99{,}8\%$ do limite $0{,}2381$). Em contrapartida, sua síntese demandou três iterações de causalização ($l = 3$) e introduziu a necessidade prática de sensorizar também a variável intermediária $z_1$.
+
+\subsubsection{Cenário 4 (Controle Dinâmico Recursivo em $y = z_2$).}
+A lei dinâmica~\eqref{eq:ctrl_c4} combina máxima simplicidade estrutural (observação exclusiva de $z_2(k-4)$ e memória interna $u(k-1)$) com estabilização robusta nos dois regimes e os menores tempos de espera registrados: $\hat{\theta} = 5{,}04$ no Nominal e $5{,}06$ no Perturbado, com variâncias da ordem de $10^{-6}$ (Figura~\ref{fig:waiting_perturbed}b). Entretanto, a Figura~\ref{fig:robustness}b revela uma perda expressiva de vazão, que cai para $\hat{\rho} = 0{,}1995$ no Nominal e $0{,}1974$ no Perturbado (redução de aproximadamente $20\%$ frente ao gargalo nominal).
+
+\subsection{Análise Crítica do Trade-off de Vazão no Cenário~4}
+
+A queda de produtividade observada no Cenário~4 não decorre de ruído estocástico, mas de uma propriedade espectral exata da malha fechada.
+
+\begin{observacao}[Ciclo Crítico no Cenário 4]
+\label{obs:c4_cycle}
+Para o Modelo Surrogate~\eqref{eq:surrogate_AB}, o ganho de caminho direto entre $u$ e $z_2$ vale $\lambda(B \otimes C_2) = \tau_1 + T_1 + \tau_2 + T_2 = 4 + 3 + 5 + 4 = 16$, de modo que $z_2(k - m) \ge 16 + u(k - m)$. Substituindo essa desigualdade na lei dinâmica~\eqref{eq:ctrl_c4_gen}:
+\begin{equation}
+  u(k) = \alpha + \max\bigl(u(k - 1),\; z_2(k - m)\bigr) \ge (16 + \alpha) + u(k - m),
+\end{equation}
+verifica-se que o ganho $\alpha$ atua aditivamente sobre o ramo de realimentação $z_2(k-m)$, fechando um circuito de peso total $16 + \alpha$ sobre $m$ fichas. Com $\alpha = 4$ e $m = 4$, o autovalor e a taxa em malha fechada tornam-se:
+\begin{align}
+  \lambda_{\mathrm{MF}} &= \frac{\lambda(B \otimes C_2) + \alpha}{m} = \frac{16 + 4}{4} = 5{,}0, \nonumber\\
+  \rho_{\mathrm{MF}} &= \frac{1}{\lambda_{\mathrm{MF}}} = \frac{1}{5{,}0} = 0{,}20,
+  \label{eq:c4_closed_loop}
+\end{align}
+explicando exatamente a taxa simulada $\hat{\rho} = 0{,}1995$.
+\end{observacao}
+
+Consequentemente, para evitar que o laço do controlador dinâmico se torne o novo gargalo do sistema ($\lambda_{\mathrm{MF}} \le \lambda(A) = 4{,}0$), o número mínimo de fichas deve incorporar explicitamente o termo $\alpha$:
+\begin{equation}
+  \frac{\lambda(B \otimes C_2) + \alpha}{m} \le \lambda(A) \;\Longleftrightarrow\; m \ge \left\lceil \frac{16 + 4}{4} \right\rceil = 5.
+  \label{eq:m_corrected}
+\end{equation}
+
+Para verificar empiricamente a condição~\eqref{eq:m_corrected}, executou-se um experimento complementar (Cenário~4b) mantendo exatamente o mesmo protocolo ($R = 10$, $N = 10.000$, $M = 1.000$, semente $42$) e ajustando o controlador dinâmico~\eqref{eq:ctrl_c4_gen} para $\alpha = 4{,}0$ e $m = 5$. A Tabela~\ref{tab:bonus_c4b} compara os resultados de $m = 4$ e $m = 5$.
+
+\begin{table}[htbp]
+\begin{center}
+\caption{Comparação do Controle Dinâmico em $z_2$: $m = 4$ (C4) vs.\ $m = 5$ (C4b).}
+\label{tab:bonus_c4b}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lcccc}
+\toprule
+Cenário (Regime) & $\hat{\theta}$ & IC 95\% ($W$) & $\hat{\rho}$ & IC 95\% ($\rho$) \\
+\midrule
+C4, $m=4$ (Nom.)  & $5{,}04$ & $[5{,}04;\,5{,}04]$ & $0{,}1995$ & $[0{,}1994;\,0{,}1995]$ \\
+C4b, $m=5$ (Nom.) & $5{,}26$ & $[5{,}26;\,5{,}26]$ & $0{,}2455$ & $[0{,}2454;\,0{,}2455]$ \\
+\addlinespace
+C4, $m=4$ (Pert.)  & $5{,}06$ & $[5{,}06;\,5{,}06]$ & $0{,}1974$ & $[0{,}1974;\,0{,}1975]$ \\
+C4b, $m=5$ (Pert.) & $5{,}80$ & $[5{,}80;\,5{,}81]$ & $0{,}2379$ & $[0{,}2379;\,0{,}2380]$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{table}
+
+Os números da Tabela~\ref{tab:bonus_c4b} confirmam integralmente a análise da Observação~\ref{obs:c4_cycle}: o ajuste para $m = 5$ recupera a taxa de produção para $\hat{\rho} = 0{,}2455$ no regime Nominal (praticamente idêntica ao Cenário~3, $0{,}2456$) e para $\hat{\rho} = 0{,}2379$ no regime Perturbado ($99{,}9\%$ da capacidade teórica $0{,}2381$), preservando tempos de espera extremamente reduzidos ($\hat{\theta} = 5{,}26$ e $5{,}80$, $\hat{\Sigma}^2 < 10^{-4}$), robustez integral e simplicidade de realimentação exclusiva na saída $z_2$.
+
+% ============================================================================
+\section{Conclusão}
+\label{sec:conclusao}
+% ============================================================================
+
+Este artigo apresentou a modelagem em Álgebra Tropical, a síntese algébrica via Modelo Surrogate Determinístico e a avaliação estocástica de robustez de quatro estratégias de controle para estabilização de um Grafo de Eventos Temporizados sujeito a incertezas nos tempos de processamento. A validação estatística pelo Método das Replicações Independentes evidenciou claramente os compromissos de engenharia envolvidos:
+\begin{enumerate}
+  \item A operação em malha aberta (C1) conduz inevitavelmente à divergência linear do estoque intermediário em ambos os regimes.
+  \item A realimentação local em $z_1$ (C2) estabiliza o sistema no regime Nominal, mas falha severamente diante de uma desaceleração de apenas $+5\%$ na máquina gargalo $M_2$, ilustrando o risco de realimentar exclusivamente variáveis a montante do gargalo.
+  \item A realimentação causalizada a partir de $z_2$ (C3) oferece estabilização robusta e vazão próxima ao limite teórico em ambos os regimes, porém incorre em maior complexidade de síntese ($l = 3$) e requer observação adicional do estado $z_1$.
+  \item O controle dinâmico recursivo na saída $z_2$ (C4) garante robustez com mínima complexidade e menor tempo de espera, mas exige atenção ao peso total do ciclo fechado $\lambda(B \otimes C_2) + \alpha$: enquanto $m = 4$ restringe a vazão a $\approx 0{,}20$, o ajuste para $m = 5$ (C4b) concilia robustez, realimentação exclusiva de saída e recuperação plena da vazão.
+\end{enumerate}
+
+Como trabalhos futuros, pretende-se estender a síntese para controladores robustos e adaptativos formulados diretamente em dioides intervalares~\citep{Lhommeau-04}, investigar o impacto de distribuições de processamento assimétricas e de falhas com cauda pesada, bem como aplicar a biblioteca \texttt{maxplus/} desenvolvida a sistemas de manufatura de maior porte com múltiplos estágios, fluxos reentrantes e restrições rígidas de capacidade de buffer.
+
+\bibliography{cont_autom}
+
+\end{document}

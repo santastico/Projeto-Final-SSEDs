@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Simulador Interativo GET Max-Plus — tp_sseds</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-title">
+      <h1>Simulador Interativo de Sistemas a Eventos Discretos</h1>
+      <p class="subtitle">Trabalho Final · Simulação de Sistemas Dinâmicos a Eventos Discretos</p>
+    </div>
+    <div class="header-badges">
+      <!-- Ajuste o nome do repositório se necessário -->
+      <a
+        href="https://github.com/santastico/tp_sseds"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="github-pill"
+        aria-label="Abrir repositório do projeto no GitHub"
+      >
+        <svg class="github-icon" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+          <path
+            fill="currentColor"
+            d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"
+          />
+        </svg>
+        <span>GitHub</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="app-layout">
+    <!-- Painel lateral de controles -->
+    <aside class="controls-panel" aria-label="Painel de Controle">
+      <section class="card">
+        <h2>1. Cenário de Controle</h2>
+        <div class="scenario-list" id="scenario-selector" role="radiogroup" aria-label="Cenários">
+          <button type="button" class="scenario-btn" data-scenario="open_loop">
+            <span class="sc-tag">C1</span>
+            <span class="sc-info">
+              <strong>Malha Aberta</strong>
+              <small>u(k) = 0</small>
+            </span>
+          </button>
+          <button type="button" class="scenario-btn active" data-scenario="z1_feedback">
+            <span class="sc-tag">C2</span>
+            <span class="sc-info">
+              <strong>Realimentação em z₁</strong>
+              <small>u(k) = 1 ⊗ z₁(k−2)</small>
+            </span>
+          </button>
+          <button type="button" class="scenario-btn" data-scenario="z1z2_causal">
+            <span class="sc-tag">C3</span>
+            <span class="sc-info">
+              <strong>Causalizada (z₁, z₂)</strong>
+              <small>u(k) = 8⊗z₁(k−4) ⊕ z₂(k−4)</small>
+            </span>
+          </button>
+          <button type="button" class="scenario-btn" data-scenario="dynamic_z2_m4">
+            <span class="sc-tag">C4</span>
+            <span class="sc-info">
+              <strong>Dinâmico em z₂ (m = 4)</strong>
+              <small>u(k) = 4 ⊗ [u(k−1) ⊕ z₂(k−4)]</small>
+            </span>
+          </button>
+          <button type="button" class="scenario-btn scenario-bonus" data-scenario="dynamic_z2_m5">
+            <span class="sc-tag">4b</span>
+            <span class="sc-info">
+              <strong>Bônus: Dinâmico (m = 5)</strong>
+              <small>u(k) = 4 ⊗ [u(k−1) ⊕ z₂(k−5)]</small>
+            </span>
+          </button>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>2. Regime ao Vivo (Sem Reiniciar)</h2>
+        <div class="preset-row">
+          <button type="button" id="btn-preset-nominal" class="preset-btn active">
+            Nominal<br /><small>E[T₂] = 4,0</small>
+          </button>
+          <button type="button" id="btn-preset-perturbed" class="preset-btn">
+            Perturbado (+5%)<br /><small>E[T₂] = 4,2</small>
+          </button>
+        </div>
+
+        <div class="slider-group">
+          <div class="slider-header">
+            <label for="slider-t1">Tempo médio E[T₁] (M₁)</label>
+            <span id="val-t1" class="slider-value">3,00 u.t.</span>
+          </div>
+          <input id="slider-t1" type="range" min="2.0" max="5.0" step="0.1" value="3.0" />
+          <div class="slider-hint" id="range-t1">Intervalo uniforme: [2,60; 3,40]</div>
+        </div>
+
+        <div class="slider-group">
+          <div class="slider-header">
+            <label for="slider-t2">Tempo médio E[T₂] (M₂)</label>
+            <span id="val-t2" class="slider-value">4,00 u.t.</span>
+          </div>
+          <input id="slider-t2" type="range" min="2.5" max="6.0" step="0.1" value="4.0" />
+          <div class="slider-hint" id="range-t2">Intervalo uniforme: [3,70; 4,30]</div>
+        </div>
+
+        <div class="toggle-row">
+          <label class="checkbox-label" for="chk-stochastic">
+            <input type="checkbox" id="chk-stochastic" checked />
+            <span>Modo Estocástico (desmarque p/ Surrogate)</span>
+          </label>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>3. Execução</h2>
+        <div class="playback-row">
+          <button type="button" id="btn-play-pause" class="btn-primary">Pausar</button>
+          <button type="button" id="btn-step" class="btn-secondary" title="Avançar até o próximo disparo">Passo</button>
+          <button type="button" id="btn-reset" class="btn-outline">Reiniciar</button>
+        </div>
+
+        <div class="slider-group speed-group">
+          <div class="slider-header">
+            <label for="slider-speed">Velocidade do relógio</label>
+            <span id="val-speed" class="slider-value">6,0× u.t./s</span>
+          </div>
+          <input id="slider-speed" type="range" min="0.5" max="60" step="0.5" value="6.0" />
+        </div>
+      </section>
+    </aside>
+
+    <!-- Área principal: Telemetria + SVG do GET + Gráfico ao vivo -->
+    <section class="stage-column">
+      <!-- Barra de telemetria em tempo real -->
+      <div class="telemetry-grid" aria-label="Telemetria em Tempo Real">
+        <div class="kpi-card">
+          <span class="kpi-label">Relógio Contínuo (t)</span>
+          <strong id="kpi-time" class="kpi-value">0,0 u.t.</strong>
+          <small id="kpi-pieces" class="kpi-sub">Concluídas (z₂): 0 peças</small>
+        </div>
+        <div class="kpi-card kpi-buffer" id="kpi-card-buf2">
+          <span class="kpi-label">Estoque no 2º Buffer</span>
+          <strong id="kpi-buf2" class="kpi-value">0</strong>
+          <small id="kpi-buf2-status" class="kpi-sub">m(p_buf2) = N_z1 − N_x2</small>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Tempo de Espera W(k)</span>
+          <strong id="kpi-wait" class="kpi-value">—</strong>
+          <small id="kpi-wait-avg" class="kpi-sub">Média (últ. 30): —</small>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Taxa de Produção (ρ)</span>
+          <strong id="kpi-rho" class="kpi-value">—</strong>
+          <small id="kpi-rho-ref" class="kpi-sub">Ref. gargalo: 0,2500/u.t.</small>
+        </div>
+      </div>
+
+      <!-- Diagrama vetorial do GET (Planta + Controlador GET Dinâmico) -->
+      <div class="card svg-card">
+        <div class="card-header-inline">
+          <h2>Grafo de Eventos Temporizado (GET) — Planta &amp; Controlador</h2>
+          <div class="legend-inline">
+            <span class="legend-item"><span class="dot dot-token"></span>Ficha</span>
+            <span class="legend-item"><span class="dot dot-fire"></span>Disparo</span>
+            <span class="legend-item"><span class="dot dot-machine"></span>Máquinas M₁ / M₂</span>
+            <span class="legend-item"><span class="dot dot-ctrl"></span>GET Controlador</span>
+            <span class="legend-item"><span class="dot dot-warn"></span>Alerta (&gt;5)</span>
+            <span class="legend-item"><span class="dot dot-crit"></span>Explosão (&gt;15)</span>
+          </div>
+        </div>
+
+        <div class="svg-container">
+          <!-- BEGIN_GET_SVG -->
+          <svg
+            id="get-svg"
+            xmlns="http://www.w3.org/2000/svg"
+            viewBox="0 0 960 440"
+            role="img"
+            aria-label="Diagrama do Grafo de Eventos Temporizado da Planta e do Controlador"
+          >
+            <defs>
+              <marker
+                id="arrow-plant"
+                viewBox="0 0 10 10"
+                refX="8.5"
+                refY="5"
+                markerWidth="7"
+                markerHeight="7"
+                orient="auto-start-reverse"
+              >
+                <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#1e293b" />
+              </marker>
+              <marker
+                id="arrow-ctrl"
+                viewBox="0 0 10 10"
+                refX="8.5"
+                refY="5"
+                markerWidth="7"
+                markerHeight="7"
+                orient="auto-start-reverse"
+              >
+                <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284c7" />
+              </marker>
+              <marker
+                id="arrow-ctrl-bonus"
+                viewBox="0 0 10 10"
+                refX="8.5"
+                refY="5"
+                markerWidth="7"
+                markerHeight="7"
+                orient="auto-start-reverse"
+              >
+                <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e" />
+              </marker>
+            </defs>
+
+            <!-- ========================================================= -->
+            <!-- ZONA SUPERIOR: PLANTA (GET)                               -->
+            <!-- ========================================================= -->
+            <rect x="16" y="8" width="928" height="218" rx="12" class="zone-plant" />
+            <text x="30" y="30" class="zone-label">PLANTA</text>
+
+            <!-- Caixas pontilhadas em vermelho envolvendo M1 e M2 -->
+            <g id="box-m1" class="machine-box-group">
+              <rect x="242" y="20" width="236" height="194" rx="10" class="machine-box" />
+              <text x="468" y="39" text-anchor="end" class="machine-box-label">M₁</text>
+            </g>
+
+            <g id="box-m2" class="machine-box-group">
+              <rect x="632" y="20" width="236" height="194" rx="10" class="machine-box" />
+              <text x="858" y="39" text-anchor="end" class="machine-box-label">M₂</text>
+            </g>
+
+            <!-- ========================================================= -->
+            <!-- ZONA INFERIOR: CONTROLADOR (GET DINÂMICO)                 -->
+            <!-- ========================================================= -->
+            <rect id="controller-zone" x="16" y="238" width="928" height="194" rx="12" class="zone-controller" />
+            <text x="118" y="259" class="zone-label zone-label-ctrl">CONTROLADOR</text>
+            <text id="controller-subtitle" x="822" y="259" text-anchor="end" class="ctrl-subtitle">
+              Cenário 2 · u(k) = 1 ⊗ z₁(k − 2)
+            </text>
+
+            <!-- ========================================================= -->
+            <!-- ARCOS DA PLANTA                                           -->
+            <!-- ========================================================= -->
+            <g id="plant-arcs">
+              <!-- Seta externa de entrada em u -->
+              <path d="M 28 144 L 78 144" class="plant-arc" marker-end="url(#arrow-plant)" />
+              <!-- u -> p-buf1 -> x1 -->
+              <path d="M 97 152 L 147 152" class="plant-arc" marker-end="url(#arrow-plant)" />
+              <path d="M 205 152 L 259 152" class="plant-arc" marker-end="url(#arrow-plant)" />
+              <!-- x1 -> p-m1-busy -> z1 -->
+              <path d="M 277 152 L 329 152" class="plant-arc" marker-end="url(#arrow-plant)" />
+              <path d="M 387 152 L 439 152" class="plant-arc" marker-end="url(#arrow-plant)" />
+              <!-- Retorno M1 livre: z1 -> p-m1-idle -> x1 -->
+              <path d="M 450 124 L 450 66 L 385 66" class="plant-arc" marker-end="url(#arrow-plant)" />
+              <path d="M 339 66 L 270 66 L 270 119" class="plant-arc" marker-end="url(#arrow-plant)" />
+              <!-- z1 -> p-buf2 -> x2 -->
+              <path d="M 457 152 L 519 152" class="plant-arc" marker-end="url(#arrow-plant)" />
+              <path d="M 587 152 L 649 152" class="plant-arc" marker-end="url(#arrow-plant)" />
+              <!-- x2 -> p-m2-busy -> z2 -->
+              <path d="M 667 152 L 719 152" class="plant-arc" marker-end="url(#arrow-plant)" />
+              <path d="M 777 152 L 829 152" class="plant-arc" marker-end="url(#arrow-plant)" />
+              <!-- Retorno M2 livre: z2 -> p-m2-idle -> x2 -->
+              <path d="M 840 124 L 840 66 L 775 66" class="plant-arc" marker-end="url(#arrow-plant)" />
+              <path d="M 729 66 L 660 66 L 660 119" class="plant-arc" marker-end="url(#arrow-plant)" />
+              <!-- Seta externa de saída em z2 -->
+              <path d="M 847 152 L 920 152" class="plant-arc" marker-end="url(#arrow-plant)" />
+              <text x="905" y="141" class="io-label">y = z₂</text>
+            </g>
+
+            <!-- ========================================================= -->
+            <!-- CONTEÚDO DINÂMICO DO CONTROLADOR (GET)                    -->
+            <!-- ========================================================= -->
+            <g id="controller-get">
+              <!-- Mensagem de Malha Aberta (visível apenas em open_loop) -->
+              <g id="ctrl-open-loop-msg" class="ctrl-hidden">
+                <text x="480" y="330" text-anchor="middle" class="ctrl-open-title">
+                  Malha Aberta — Sem realimentação
+                </text>
+                <text x="480" y="358" text-anchor="middle" class="ctrl-open-eq">
+                  u(k) = 0  (entrada irrestrita; nenhum arco de controle ativo)
+                </text>
+              </g>
+
+              <!-- Ramo 1: Realimentação z1 -> place-ctrl-z1 -> u (Cenários 2 e 3) -->
+              <g id="ctrl-branch-z1" class="ctrl-branch ctrl-hidden">
+                <path d="M 450 180 L 450 314 L 329 314" class="ctrl-arc-path" />
+                <path d="M 275 314 L 90 314 L 90 185" class="ctrl-arc-path" />
+                <circle id="place-ctrl-z1" cx="300" cy="314" r="25" class="place-circle place-ctrl" />
+                <text id="label-ctrl-z1" x="300" y="281" text-anchor="middle" class="ctrl-place-label">
+                  τ = 1 · m₀ = 2
+                </text>
+                <g id="tokens-ctrl-z1"></g>
+              </g>
+
+              <!-- Ramo 2: Auto-laço u -> place-ctrl-u -> u (Cenário 4 e Bônus 4b) -->
+              <g id="ctrl-branch-u" class="ctrl-branch ctrl-hidden">
+                <path d="M 96 180 L 96 304 L 201 304" class="ctrl-arc-path" />
+                <path d="M 205 324 L 86 324 L 86 185" class="ctrl-arc-path" />
+                <circle id="place-ctrl-u" cx="230" cy="314" r="25" class="place-circle place-ctrl" />
+                <text id="label-ctrl-u" x="266" y="318" text-anchor="start" class="ctrl-place-label">
+                  τ = 4 · m₀ = 1  (cadenciador)
+                </text>
+                <g id="tokens-ctrl-u"></g>
+              </g>
+
+              <!-- Ramo 3: Realimentação z2 -> place-ctrl-z2 -> u (Cenários 3, 4 e Bônus 4b) -->
+              <g id="ctrl-branch-z2" class="ctrl-branch ctrl-hidden">
+                <path d="M 840 180 L 840 392 L 584 392" class="ctrl-arc-path" />
+                <path d="M 530 392 L 54 392 L 54 166 L 78 166" class="ctrl-arc-path" />
+                <circle id="place-ctrl-z2" cx="555" cy="392" r="25" class="place-circle place-ctrl" />
+                <text id="label-ctrl-z2" x="555" y="359" text-anchor="middle" class="ctrl-place-label">
+                  τ = 0 · m₀ = 4
+                </text>
+                <g id="tokens-ctrl-z2"></g>
+              </g>
+            </g>
+
+            <!-- ========================================================= -->
+            <!-- LUGARES DA PLANTA (círculos + rótulos + grupos de fichas) -->
+            <!-- ========================================================= -->
+            <!-- p-buf1: transporte/entrada 1 (atraso 4) -->
+            <g class="place-group">
+              <circle id="place-buf1" cx="178" cy="152" r="27" class="place-circle" />
+              <text x="178" y="117" text-anchor="middle" class="place-title">Entrada (τ₁=4)</text>
+              <g id="tokens-buf1"></g>
+            </g>
+
+            <!-- p-m1-busy: Máquina 1 processando (T1) -->
+            <g class="place-group">
+              <circle id="place-m1-busy" cx="360" cy="152" r="27" class="place-circle place-machine" />
+              <text id="label-t1" x="360" y="117" text-anchor="middle" class="place-title">M₁ (T₁≈3,0)</text>
+              <g id="tokens-m1-busy"></g>
+            </g>
+
+            <!-- p-m1-idle: Recurso M1 disponível (m0 = 1) -->
+            <g class="place-group">
+              <circle id="place-m1-idle" cx="360" cy="66" r="21" class="place-circle place-idle" />
+              <text x="360" y="38" text-anchor="middle" class="place-sub">M₁ livre (m₀=1)</text>
+              <g id="tokens-m1-idle"></g>
+            </g>
+
+            <!-- p-buf2: 2º Buffer / Transporte 2 (atraso 5 — destaque) -->
+            <g class="place-group">
+              <circle id="place-buf2" cx="555" cy="152" r="32" class="place-circle place-buf2" />
+              <text x="555" y="112" text-anchor="middle" class="place-title place-title-strong">2º Buffer (τ₂=5)</text>
+              <g id="tokens-buf2"></g>
+            </g>
+
+            <!-- p-m2-busy: Máquina 2 processando (T2) -->
+            <g class="place-group">
+              <circle id="place-m2-busy" cx="750" cy="152" r="27" class="place-circle place-machine" />
+              <text id="label-t2" x="750" y="117" text-anchor="middle" class="place-title">M₂ (T₂≈4,0)</text>
+              <g id="tokens-m2-busy"></g>
+            </g>
+
+            <!-- p-m2-idle: Recurso M2 disponível (m0 = 1) -->
+            <g class="place-group">
+              <circle id="place-m2-idle" cx="750" cy="66" r="21" class="place-circle place-idle" />
+              <text x="750" y="38" text-anchor="middle" class="place-sub">M₂ livre (m₀=1)</text>
+              <g id="tokens-m2-idle"></g>
+            </g>
+
+            <!-- ========================================================= -->
+            <!-- TRANSIÇÕES DA PLANTA (barras verticais + rótulos)         -->
+            <!-- ========================================================= -->
+            <g id="trans-u" class="transition-group">
+              <rect x="83" y="124" width="14" height="56" rx="3" class="transition-bar" />
+              <text x="72" y="199" text-anchor="middle" class="trans-label">u</text>
+            </g>
+
+            <g id="trans-x1" class="transition-group">
+              <rect x="263" y="124" width="14" height="56" rx="3" class="transition-bar" />
+              <text x="270" y="199" text-anchor="middle" class="trans-label">x₁</text>
+            </g>
+
+            <g id="trans-z1" class="transition-group">
+              <rect x="443" y="124" width="14" height="56" rx="3" class="transition-bar" />
+              <text x="432" y="199" text-anchor="middle" class="trans-label">z₁</text>
+            </g>
+
+            <g id="trans-x2" class="transition-group">
+              <rect x="653" y="124" width="14" height="56" rx="3" class="transition-bar" />
+              <text x="660" y="199" text-anchor="middle" class="trans-label">x₂</text>
+            </g>
+
+            <g id="trans-z2" class="transition-group">
+              <rect x="833" y="124" width="14" height="56" rx="3" class="transition-bar" />
+              <text x="822" y="199" text-anchor="middle" class="trans-label">z₂</text>
+            </g>
+          </svg>
+          <!-- END_GET_SVG -->
+        </div>
+      </div>
+
+      <!-- Gráfico em tempo real (<canvas>) -->
+      <div class="card chart-card">
+        <div class="card-header-inline">
+          <h2>Evolução em Tempo Real — 2º Buffer</h2>
+          <div class="chart-controls">
+            <button type="button" class="chart-tab active" data-metric="wait">Tempo de Espera W(k)</button>
+            <button type="button" class="chart-tab" data-metric="tokens">Fichas no 2º Buffer m(t)</button>
+          </div>
+        </div>
+        <div class="canvas-wrapper">
+          <canvas id="live-chart" width="960" height="190" aria-label="Gráfico em tempo real do 2º buffer"></canvas>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    <p>
+      Autor: <strong>Gabriel Santos Pereira</strong>
+      (<a href="mailto:gsp2022@ufmg.br">gsp2022@ufmg.br</a>)
+      <span class="footer-sep" aria-hidden="true">·</span>
+      Orientação: <strong>Prof. Carlos Andrey Maia</strong>
+      <span class="footer-sep" aria-hidden="true">·</span>
+      PPGEE – Escola de Engenharia – UFMG
+      <span class="footer-sep" aria-hidden="true">·</span>
+      2026
+      <span class="footer-sep" aria-hidden="true">·</span>
+      <!-- Ajuste o nome do repositório se necessário -->
+      <a
+        href="https://github.com/santastico/tp_sseds"
+        target="_blank"
+        rel="noopener noreferrer"
+      >Repositório GitHub</a>
+    </p>
+  </footer>
+
+  <script src="sim.js"></script>
+</body>
+</html>
