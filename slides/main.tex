@@ -1,0 +1,323 @@
+\documentclass{beamer}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[brazilian]{babel}
+\usepackage{mathptmx}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit}
+\usepackage{qrcode}
+
+% Identidade visual do template Beamer (split + shadow + serif)
+\usefonttheme{serif}
+\usepackage{beamerthemesplit}
+\usepackage{beamerthemeshadow}
+
+\setbeamercolor{background canvas}{bg=white}
+\setbeamercolor{structure}{fg=blue!80!black}
+\setbeamercolor{bar_vermelha}{bg=blue!80!black,fg=white}
+\setbeamercolor{bar_preta}{bg=black,fg=white}
+\setbeamercolor{palette primary}{bg=black!88!blue,fg=white}
+\setbeamercolor{palette secondary}{bg=blue!65!black,fg=white}
+\setbeamercolor{palette tertiary}{bg=blue!80!black,fg=white}
+\setbeamercolor{frametitle}{bg=blue!10!white,fg=blue!75!black}
+\setbeamercolor{frametitle right}{bg=blue!10!white,fg=blue!75!black}
+\setbeamercolor{title}{bg=blue!80!black,fg=white}
+\setbeamercolor{block title}{bg=blue!80!black,fg=white}
+\setbeamercolor{block body}{bg=blue!7!white,fg=black}
+\setbeamercolor{block title alerted}{bg=red!75!black,fg=white}
+\setbeamercolor{block body alerted}{bg=red!6!white,fg=black}
+
+\setbeamertemplate{blocks}[rounded][shadow=true]
+\setbeamertemplate{navigation symbols}{}
+
+\hypersetup{
+  colorlinks=true,
+  urlcolor=blue!80!black,
+  linkcolor=.
+}
+
+% Headline: barra dividida 50/50 (esquerda preta com secao em branco, direita azul escuro)
+\setbeamertemplate{headline}{%
+  \leavevmode%
+  \hbox{%
+    \begin{beamercolorbox}[wd=.5\paperwidth,ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{bar_preta}%
+      \usebeamerfont{section in head/foot}\color{white}\insertsectionhead
+    \end{beamercolorbox}%
+    \begin{beamercolorbox}[wd=.5\paperwidth,ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{bar_vermelha}%
+      \usebeamerfont{subsection in head/foot}\color{white}\hfill\insertsubsectionhead
+    \end{beamercolorbox}%
+  }%
+  \vskip0pt%
+}
+
+% Footline: 4 colunas iguais
+\setbeamertemplate{footline}{%
+  \leavevmode%
+  \hbox{%
+    \begin{beamercolorbox}[wd=.25\paperwidth,ht=2.4ex,dp=1ex,center]{palette tertiary}%
+      \tiny G.\ S.\ Pereira
+    \end{beamercolorbox}%
+    \begin{beamercolorbox}[wd=.25\paperwidth,ht=2.4ex,dp=1ex,center]{bar_preta}%
+      \tiny Simulação de SEDs --- UFMG
+    \end{beamercolorbox}%
+    \begin{beamercolorbox}[wd=.25\paperwidth,ht=2.4ex,dp=1ex,center]{palette tertiary}%
+      \tiny 30 de Novembro de 2026
+    \end{beamercolorbox}%
+    \begin{beamercolorbox}[wd=.25\paperwidth,ht=2.4ex,dp=1ex,center]{palette primary}%
+      \tiny \insertframenumber{} / \inserttotalframenumber
+    \end{beamercolorbox}%
+  }%
+  \vskip0pt%
+}
+
+% Macros de Algebra Tropical (Max-Plus)
+\newcommand{\mpzero}{\bar{0}}
+\newcommand{\mpone}{\bar{1}}
+\newcommand{\rresid}{\mathbin{/\!\circ}}
+\newcommand{\rmax}{\mathbb{R}_{\max}}
+
+% Dados da capa
+\title[Controle de GETs Incertos]{Controle de Sistemas Dinâmicos Tropicais Incertos: Síntese via Modelo Surrogate e Avaliação Estocástica}
+\author[G.\ S.\ Pereira]{%
+  \textbf{Gabriel Santos Pereira}\texorpdfstring{\\[5pt]}{ -- }%
+  {\small Orientação: Prof.\ Dr.\ Carlos Andrey Maia}%
+}
+\institute[UFMG]{LOPAC -- DEE -- PPGEE -- UFMG}
+\date{30 de Novembro de 2026}
+
+\begin{document}
+
+% ============================================================================
+% SLIDE 1 — CAPA
+% ============================================================================
+\begin{frame}
+  \titlepage
+\end{frame}
+
+% ============================================================================
+% SLIDE 2 — MOTIVACAO E PROBLEMA
+% ============================================================================
+\section{Problema}
+\begin{frame}{Motivação e Problema}
+  \begin{block}{Planta Serial --- Grafo de Eventos Temporizado (GET)}
+    \centering
+    \resizebox{0.80\textwidth}{!}{%
+      \begin{tikzpicture}[
+        trans/.style={rectangle, draw=black, fill=black, minimum width=2mm, minimum height=9mm, inner sep=0pt},
+        place/.style={circle, draw=black, line width=0.8pt, fill=white, minimum size=6.6mm, inner sep=0pt},
+        token/.style={circle, fill=black, minimum size=2mm, inner sep=0pt},
+        arc/.style={-{Stealth[length=2.1mm, width=1.5mm]}, line width=0.75pt, draw=black},
+        mbox/.style={draw=red!70!black, dashed, line width=0.7pt, rounded corners=3pt, fill=none, inner sep=6pt}
+      ]
+        % Transicoes na linha principal
+        \node[trans] (u)  at (0.0, 0) {};
+        \node[trans] (x1) at (2.2, 0) {};
+        \node[trans] (z1) at (4.4, 0) {};
+        \node[trans] (x2) at (7.1, 0) {};
+        \node[trans] (z2) at (9.3, 0) {};
+
+        % Rotulos das transicoes
+        \node[below=2pt of u]  (lu)  {$u$};
+        \node[below=2pt of x1] (lx1) {$x_1$};
+        \node[below=2pt of z1] (lz1) {$z_1$};
+        \node[below=2pt of x2] (lx2) {$x_2$};
+        \node[below=2pt of z2] (lz2) {$z_2$};
+
+        % Lugares horizontais
+        \node[place] (p1)  at (1.1, 0)  {};
+        \node[place] (pm1) at (3.3, 0)  {};
+        \node[place] (p2)  at (5.75, 0) {};
+        \node[place] (pm2) at (8.2, 0)  {};
+
+        % Tempos nos lugares horizontais
+        \node[above=2pt of p1]  {$4$};
+        \node[above=2pt of pm1] {$T_1(k)$};
+        \node[above=2pt of p2]  {$5$};
+        \node[below=3pt of p2, font=\scriptsize, text=black!75] {2\textordmasculine\ buffer};
+        \node[above=2pt of pm2] {$T_2(k)$};
+
+        % Lugares de retorno (capacidade unitaria de M1 e M2)
+        \node[place] (pm1r) at (3.3, 1.45) {};
+        \node[token] at (pm1r.center) {};
+        \node[place] (pm2r) at (8.2, 1.45) {};
+        \node[token] at (pm2r.center) {};
+
+        % Arcos principais
+        \draw[arc] (-0.6, 0) -- (u.west);
+        \draw[arc] (u.east)   -- (p1.west);
+        \draw[arc] (p1.east)  -- (x1.west);
+        \draw[arc] (x1.east)  -- (pm1.west);
+        \draw[arc] (pm1.east) -- (z1.west);
+        \draw[arc] (z1.east)  -- (p2.west);
+        \draw[arc] (p2.east)  -- (x2.west);
+        \draw[arc] (x2.east)  -- (pm2.west);
+        \draw[arc] (pm2.east) -- (z2.west);
+        \draw[arc] (z2.east)  -- (9.95, 0) node[above=2pt, pos=0.75] {$y$};
+
+        % Arcos de retorno
+        \draw[arc] (z1.north) |- (pm1r.east);
+        \draw[arc] (pm1r.west) -| (x1.north);
+        \draw[arc] (z2.north) |- (pm2r.east);
+        \draw[arc] (pm2r.west) -| (x2.north);
+
+        % Caixas tracejadas de M1 e M2
+        \node[mbox, fit=(x1) (z1) (pm1r) (lx1) (lz1)] (boxM1) {};
+        \node[anchor=north east, xshift=-2pt, yshift=-1pt, text=red!75!black, font=\small\bfseries]
+          at (boxM1.north east) {$M_1$};
+
+        \node[mbox, fit=(x2) (z2) (pm2r) (lx2) (lz2)] (boxM2) {};
+        \node[anchor=north east, xshift=-2pt, yshift=-1pt, text=red!75!black, font=\small\bfseries]
+          at (boxM2.north east) {$M_2$};
+      \end{tikzpicture}%
+    }
+    \par\vspace{2pt}
+    {\scriptsize Tempos incertos (Nominal): $T_1(k) \sim U[2{,}6;\, 3{,}4]$ ($E[T_1]=3{,}0$) \quad e \quad $T_2(k) \sim U[3{,}7;\, 4{,}3]$ ($E[T_2]=4{,}0$).}
+  \end{block}
+
+  \vspace{2pt}
+
+  \begin{alertblock}{Problema de Desbalanceamento e Incerteza}
+    \small
+    \begin{itemize}\setlength{\itemsep}{3pt}
+      \item Como $E[T_1] = 3{,}0 < E[T_2] = 4{,}0$, $M_1$ opera mais rápido que o gargalo $M_2 \implies$ acúmulo ilimitado no 2º buffer ($W(k) \to \infty$).
+      \item \textbf{Questão:} Como sintetizar controladores causais que garantam \textbf{balanceamento robusto} sob incerteza e derivas paramétricas?
+    \end{itemize}
+  \end{alertblock}
+\end{frame}
+
+% ============================================================================
+% SLIDE 3 — METODOLOGIA GERAL
+% ============================================================================
+\section{Metodologia}
+\begin{frame}{Metodologia Geral para GETs Incertos}
+  \begin{block}{Critério Estrutural de Balanceamento}
+    \small
+    Para o sistema tropical incerto
+    $x(k) = A(k) \otimes x(k-1) \oplus B \otimes u(k)$ com $A(k) \in [A_{\inf}, A_{\sup}]$,
+    manter $|x_i(k) - x_j(k)|$ limitado exige \textbf{conectividade forte} de $\mathcal{G}(A_{\mathrm{cl}})$ sobre $A_{\inf}$ (matriz alvo $A_{\mathrm{Goal}} \succeq A_{\inf}$).
+  \end{block}
+
+  \vspace{4pt}
+
+  \begin{block}{Fluxo de Síntese em 4 Etapas}
+    \small
+    \begin{enumerate}\setlength{\itemsep}{3pt}
+      \item \textbf{Estrutura:} Identificar arcos de retorno mínimos em $\mathcal{G}(A_{\inf}) \to A_{\mathrm{Goal}}$.
+      \item \textbf{Surrogate:} Construir $[A_{\mathrm{med}}]_{ij} = E[A_{ij}]$, obter $\lambda(A_{\mathrm{med}})$ e sub-autovetor $v$.
+      \item \textbf{Síntese:} Residuação ($F = B \backslash A_{\mathrm{Goal}}$ ou dupla residuação + causalização) ou forma dinâmica $u(k) = \alpha \otimes [u(k-1) \oplus y(k-m)]$.
+      \item \textbf{Validação:} Simulação estocástica (Replicações Independentes, IC 95\%) nos regimes Nominal e Perturbado.
+    \end{enumerate}
+  \end{block}
+\end{frame}
+
+% ============================================================================
+% SLIDE 4 — CONTROLADORES E SINTESE DOS RESULTADOS
+% ============================================================================
+\section{Resultados}
+\begin{frame}{Controladores e Síntese dos Resultados}
+  \centering
+  {\scriptsize
+  \setlength{\tabcolsep}{4pt}
+  \renewcommand{\arraystretch}{1.25}
+  \begin{tabular}{@{}llccc@{}}
+    \toprule
+    \textbf{Cen.} & \textbf{Lei de Controle} & \textbf{$W$ Nominal} & \textbf{$W$ Pert. (+5\% $M_2$)} & \textbf{$\hat{\rho}$ (Nom.\ / Pert.)} \\
+    \midrule
+    \textbf{C1}  & $u(k) = 0$ {\tiny(Malha Aberta)} & {\color{red!75!black}$5504{,}41$} & {\color{red!75!black}$6604{,}51$} & $0{,}2500$ / $0{,}2381$ \\
+    \textbf{C2}  & $u(k) = 1 \otimes z_1(k-2)$ & $7{,}16$ & {\color{red!75!black}$1040{,}79$} & $0{,}2493$ / $0{,}2381$ \\
+    \textbf{C3}  & $u(k) = 8 \otimes z_1(k-4) \oplus z_2(k-4)$ & $5{,}29$ & $5{,}63$ & $0{,}2456$ / $0{,}2377$ \\
+    \textbf{C4}  & $u(k) = 4 \otimes [u(k-1) \oplus z_2(k-4)]$ & $5{,}04$ & $5{,}06$ & $0{,}1995$ / $0{,}1974$ \\
+    \textbf{C4b} & $u(k) = 4 \otimes [u(k-1) \oplus z_2(k-5)]$ & {\color{green!50!black}\textbf{$5{,}26$}} & {\color{green!50!black}\textbf{$5{,}80$}} & {\color{green!50!black}\textbf{$0{,}2455$ / $0{,}2379$}} \\
+    \bottomrule
+  \end{tabular}
+  }
+
+  \vspace{3pt}
+  {\tiny Replicações Independentes ($R=10$, $N=10.000$, $M=1.000$, IC 95\%). Ref.\ teórica: $\rho_{\max} = 0{,}2500$ (Nom.) / $0{,}2381$ (Pert.); mínimo físico $\tau_2 = 5{,}0$ u.t.}
+
+  \vspace{7pt}
+
+  \begin{block}{Conclusão-Chave}
+    \small
+    \textbf{C2} falha sob perturbação por não fechar conectividade forte com $M_2$; \textbf{C3} e \textbf{C4b} estabilizam com robustez e preservam $\hat{\rho} \approx \rho_{\max}$ (em C4, $m=4$ cria ciclo crítico $\lambda_{\mathrm{MF}} = (16+4)/4 = 5{,}0$, corrigido por $m=5$).
+  \end{block}
+\end{frame}
+
+% ============================================================================
+% SLIDE 5 — DEMONSTRACAO AO VIVO: SIMULADOR WEB
+% ============================================================================
+\section{Demonstração}
+\begin{frame}{Demonstração ao Vivo: Simulador Web}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.40\textwidth}
+      \centering
+      \vspace{4pt}
+      \begin{tikzpicture}
+        \node[draw=blue!80!black, line width=1pt, rounded corners=4pt, inner sep=7pt, fill=white] {%
+          {\hypersetup{urlcolor=black}\qrcode[height=3.6cm]{https://santastico.github.io/Projeto-Final-SSEDs/web/}}%
+        };
+      \end{tikzpicture}
+      \vspace{6pt}
+
+      {\scriptsize\textbf{Acesse o Simulador Interativo:}\\[3pt]
+      \href{https://santastico.github.io/Projeto-Final-SSEDs/web/}{%
+        \texttt{santastico.github.io/}\\
+        \texttt{Projeto-Final-SSEDs/web/}%
+      }}
+    \end{column}
+
+    \begin{column}{0.57\textwidth}
+      \begin{block}{O que vamos observar ao vivo:}
+        \begin{itemize}\setlength{\itemsep}{7pt}
+          \item \textbf{GET dinâmico} da planta e do controlador (fichas e disparos em tempo real);
+          \item \textbf{Alteração ao vivo de $T_2$} (Nominal $\to$ Perturbado) sem reiniciar a simulação;
+          \item \textbf{Comparação instantânea:} C1 diverge $\to$ C2 explode na perturbação $\to$ C3, C4 e C4b estabilizam o 2º buffer.
+        \end{itemize}
+      \end{block}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ============================================================================
+% SLIDE 6 — FECHAMENTO / PERGUNTAS
+% ============================================================================
+\section{}
+\begin{frame}
+  \centering
+  \vspace{6pt}
+  {\Huge\bfseries\color{blue!80!black} Obrigado!}
+
+  \vspace{5pt}
+  {\large\color{black!75} Dúvidas e Discussão}
+
+  \vspace{10pt}
+  {\color{blue!80!black}\rule{0.84\textwidth}{0.7pt}}
+  \vspace{14pt}
+
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{0.62\textwidth}
+      \raggedleft
+      \textbf{\large Gabriel Santos Pereira}\\[7pt]
+      {\footnotesize
+        \textbf{E-mail:} \href{mailto:gsp2022@ufmg.br}{\texttt{gsp2022@ufmg.br}}\\[5pt]
+        \textbf{GitHub:} \href{https://github.com/santastico/Projeto-Final-SSEDs}{\texttt{santastico/Projeto-Final-SSEDs}}\\[5pt]
+        \textbf{LinkedIn:} \href{https://www.linkedin.com/in/gabrielsanpereira20/}{\texttt{/in/gabrielsanpereira20/}}%
+      }
+    \end{column}
+
+    \begin{column}{0.35\textwidth}
+      \centering
+      \begin{tikzpicture}
+        \node[draw=blue!80!black, line width=0.9pt, rounded corners=4pt, inner sep=6pt, fill=white] {%
+          {\hypersetup{urlcolor=black}\qrcode[height=2.8cm]{https://github.com/santastico/Projeto-Final-SSEDs}}%
+        };
+      \end{tikzpicture}\\[3pt]
+      {\scriptsize\color{black!75} Repositório GitHub}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\end{document}
