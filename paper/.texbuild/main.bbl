@@ -1,0 +1,92 @@
+\begin{thebibliography}{13}
+\providecommand{\natexlab}[1]{#1}
+\providecommand{\url}[1]{\texttt{#1}}
+\providecommand{\urlprefix}{URL }
+\expandafter\ifx\csname urlstyle\endcsname\relax
+  \providecommand{\doi}[1]{doi:\discretionary{}{}{}#1}\else
+  \providecommand{\doi}{doi:\discretionary{}{}{}\begingroup
+  \urlstyle{rm}\Url}\fi
+
+\bibitem[{Baccelli et~al.(1992)Baccelli, Cohen, Olsder, and
+  Quadrat}]{Baccelli-92}
+Baccelli, F., Cohen, G., Olsder, G., and Quadrat, J. (1992).
+\newblock \emph{Synchronisation and Linearity: An Algebra for Discrete Event
+  Systems}.
+\newblock John Wiley and Sons, New York.
+
+\bibitem[{Banks et~al.(2000)Banks, Carson, Nelson, and Nicol}]{Banks-00}
+Banks, J., Carson, J.S., Nelson, B.L., and Nicol, D.M. (2000).
+\newblock \emph{Discrete-Event System Simulation}.
+\newblock Prentice-Hall, 3rd. edition.
+
+\bibitem[{Blyth and Janowitz(1972)}]{Blyth-72}
+Blyth, T. and Janowitz, M. (1972).
+\newblock \emph{Residuation Theory}.
+\newblock Pergamon Press, Oxford.
+
+\bibitem[{Cassandras and Lafortune(2008)}]{Cassandras_livro2008}
+Cassandras, C.G. and Lafortune, S. (2008).
+\newblock \emph{Introduction to Discrete Event Systems}.
+\newblock Springer US, 2nd edition.
+
+\bibitem[{Cottenceau et~al.(2001)Cottenceau, Hardouin, Boimond, and
+  Ferrier}]{Cottenceau-01}
+Cottenceau, B., Hardouin, L., Boimond, J., and Ferrier, J. (2001).
+\newblock {M}odel {R}eference {C}ontrol for {T}imed {E}vent {G}raphs in
+  {D}ioid.
+\newblock \emph{Automatica}, 37, 1451--1458.
+
+\bibitem[{Gonçalves et~al.(2017)Gonçalves, Maia, and
+  Hardouin}]{MarianoGoncalves2017Automatica}
+Gonçalves, V.M., Maia, C.A., and Hardouin, L. (2017).
+\newblock On max-plus linear dynamical system theory: The regulation problem.
+\newblock \emph{Automatica (Oxford)}, 75, 202--209.
+
+\bibitem[{Lhommeau et~al.(2004)Lhommeau, Hardouin, Cottenceau, and
+  Jaulin}]{Lhommeau-04}
+Lhommeau, M., Hardouin, L., Cottenceau, B., and Jaulin, L. (2004).
+\newblock Interval analysis and dioid: application to robust controller design
+  for timed event graphs.
+\newblock \emph{Automatica}.
+\newblock In press.
+
+\bibitem[{Lisboa et~al.(2019)Lisboa, De~Souza, Ribeiro, Maia, Saldanha, Castro,
+  and Vieira}]{Access2019Vale}
+Lisboa, A.C., De~Souza, F.H.B., Ribeiro, C.M., Maia, C.A., Saldanha, R.R.,
+  Castro, F.L.B., and Vieira, D.A.G. (2019).
+\newblock On modelling and simulating open pit mine through stochastic timed
+  petri nets.
+\newblock \emph{IEEE Access}, 7, 112821--112835.
+\newblock \doi{10.1109/ACCESS.2019.2934718}.
+
+\bibitem[{Maia(2025)}]{MaiaControlLett2025}
+Maia, C.A. (2025).
+\newblock Optimal balancing of tropical discrete-event systems through feedback
+  control.
+\newblock \emph{IEEE Control Systems Letters}, 9, 1742--1747.
+\newblock \doi{10.1109/LCSYS.2025.3586634}.
+
+\bibitem[{Maia et~al.(2011)Maia, Andrade, and Hardouin}]{Maia-Aut11}
+Maia, C.A., Andrade, C.R., and Hardouin, L. (2011).
+\newblock On the control of max-plus linear system subject to state
+  restriction.
+\newblock \emph{Automatica}, 47(5), 988--992.
+
+\bibitem[{Maia(2022)}]{MaiaAccess2022}
+Maia, C.A. (2022).
+\newblock Stochastic timed discrete-event systems: Modular modeling and
+  performance evaluation through markovian jumps.
+\newblock \emph{IEEE Access}, 10, 108332--108341.
+\newblock \doi{10.1109/ACCESS.2022.3213697}.
+
+\bibitem[{Murata(1989)}]{Murata-89}
+Murata, T. (1989).
+\newblock Petri nets : properties, analysis and applications.
+\newblock \emph{Proceedings of the IEEE}, 77(4), 541--580.
+
+\bibitem[{Wang(1998)}]{Jiacun-98}
+Wang, J. (1998).
+\newblock \emph{Timed Petri Nets}.
+\newblock Kluwer Academic Publishers.
+
+\end{thebibliography}
