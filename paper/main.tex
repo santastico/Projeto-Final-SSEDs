@@ -336,10 +336,10 @@ com $u(k) = 1{,}0$ para $k < 2$. Note-se que~\eqref{eq:ctrl_c2} acopla apenas $M
 
 \subsubsection{Cenário 3 -- Realimentação Causalizada em $z_2$.}
 Com $C_2 = [\mpzero\;\; \mpzero\;\; \mpzero\;\; \mpone]$ ($C_2 \otimes v = 16$), resulta de~\eqref{eq:fmax} o ganho não causal $F_{\max}^{(2)} = 4 - 16 = -12$. Iterando~\eqref{eq:causalize} sobre $A_{\mathrm{cl}}^{(2)} = A_{\mathrm{med}} \oplus B \otimes F_{\max}^{(2)} \otimes C_2$, obtêm-se $F_{\mathrm{causal}}(1) = [\mpzero\;\; 0\;\; \mpzero\;\; -8]$, $F_{\mathrm{causal}}(2) = [\mpzero\;\; 4\;\; \mpzero\;\; -4]$ e, finalmente em $l = 3$, a lei causal $F_{\mathrm{causal}}(3) = [\mpzero\;\; 8\;\; \mpzero\;\; 0]$ ($m = 4$):
-\begin{align}
-  u(k) &= 8 \otimes z_1(k - 4) \oplus z_2(k - 4) \nonumber,
+\begin{equation}
+  u(k) = 8 \otimes z_1(k - 4) \oplus z_2(k - 4),
   \label{eq:ctrl_c3}
-\end{align}
+\end{equation}
 com $u(k) = 8{,}0$ para $k < 4$. O termo $z_2(k - 4)$ fecha a conectividade forte de $M_2$ para $M_1$, mas a causalização ($l = 3$) reintroduz a medição de $z_1$.
 
 \subsubsection{Cenário 4 -- Controle Dinâmico Recursivo em $y = z_2$.}
@@ -349,10 +349,10 @@ Adotando a forma recursiva~\eqref{eq:ctrl_c4_gen} com $\alpha = \lambda(A_{\math
   \label{eq:m_criterion}
 \end{equation}
 Para $m = 4$, obtém-se a lei puramente causal sobre $z_2$ e $u$:
-\begin{align}
-  u(k) &= 4 \otimes \bigl[u(k - 1) \oplus z_2(k - 4)\bigr] \nonumber,
+\begin{equation}
+  u(k) = 4 \otimes \bigl[u(k - 1) \oplus z_2(k - 4)\bigr],
   \label{eq:ctrl_c4}
-\end{align}
+\end{equation}
 com $u(0) = 0{,}0$ e $u(k) = 4{,}0 + u(k-1)$ para $1 \le k < 4$, garantindo conectividade forte com $M_2$ sem medir $z_1$.
 
 % ============================================================================
